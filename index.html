@@ -428,6 +428,10 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .fright{grid-template-rows:auto auto 1fr auto!important}
 .fdet{display:flex!important;flex-direction:column;gap:3px;overflow:auto;min-height:0}.fdet b{font-size:14px}.fdet .st{font-size:11px;line-height:1.35}
 .fdet .primary{min-height:36px!important;font-size:14px!important;padding:0 10px!important}.fbtns .blue{min-height:36px;font-size:13px}
+#online{z-index:55}.onbox{width:min(92vw,560px);text-align:center;padding:14px 18px}.onbox h1{margin:0}.onrate{margin:2px 0 10px;font-weight:900;color:#ffe27a}
+.onbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.onbtns>button{min-height:56px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center}.onbtns small{font-size:10.5px;opacity:.8}
+.onjoin{grid-column:1/3;display:flex;gap:6px}.onjoin input{flex:1;min-width:0;font:inherit;font-size:18px;font-weight:900;text-align:center;letter-spacing:.3em;border-radius:12px;border:3px solid var(--ink);padding:6px;background:#fff;color:#2a1a4a}
+.onst{min-height:3em;margin:10px 0 6px;font-weight:800;line-height:1.45}.onst .code{font-size:34px;letter-spacing:.18em;color:#ffe27a;paint-order:stroke fill;-webkit-text-stroke:4px var(--ink)}#onBack{min-height:40px;padding:0 22px}
 </style>
 </head>
 <body>
@@ -482,7 +486,7 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 <div class="ring">
 <canvas id="hcv" width="840" height="840" aria-label="いまの剣"></canvas>
 <button class="hb" data-go="story" style="left:24%;top:12%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>クエスト<small id="hStory">1-1 念の目覚め</small></button>
-<button class="hb" data-go="online" style="left:76%;top:12%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4 10 14M6 16l2 2-3 3-2-2zM18 16l-2 2 3 3 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>オンライン<small>対戦・準備中</small></button>
+<button class="hb" data-go="online" style="left:76%;top:12%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4 10 14M6 16l2 2-3 3-2-2zM18 16l-2 2 3 3 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>オンライン<small>対戦</small></button>
 <button class="hb" data-go="cpu" style="left:15%;top:50%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4 0-6 4-6 8v10h12V11c0-4-2-8-6-8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h2M13 12h2" stroke="currentColor" stroke-width="2"/></svg>CPU対戦<small>3本先取</small></button>
 <button class="hb" data-go="practice" style="left:85%;top:50%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>練習<small>受けの練習</small></button>
 <button class="hb" data-go="custom" style="left:24%;top:88%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h12l3-3h3v4l-4 2v2H7l-2 3H3z M8 17h8v3H8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>カスタム<small>剣と魔法</small><span class="badge" id="hBadge" hidden></span></button>
@@ -538,6 +542,10 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 <button id="pHome" class="sub danger">ホームへ戻る</button>
 </div>
 </div>
+<div id="online" class="screen dim" hidden><div class="box onbox"><h1>オンライン対戦</h1><p id="onRate" class="onrate"></p>
+<div class="onbtns"><button class="primary" id="onRand">ランダム対戦<small>だれかと戦う</small></button><button class="blue" id="onMake">部屋を作る<small>友だちと戦う</small></button>
+<div class="onjoin"><input id="onCode" inputmode="numeric" maxlength="4" placeholder="合言葉 4けた" aria-label="合言葉"><button class="blue" id="onJoin">入る</button></div></div>
+<p id="onSt" class="onst"></p><button id="onBack">やめる</button></div></div>
 <div id="pick" class="screen dim" hidden><div class="pbox"><h1>相棒の剣を選ぶ</h1><p>あとから鍛冶場で別の剣も打てる</p><div class="pcards"></div></div></div>
 <div id="guide" class="screen dim" hidden>
 <div class="box">
@@ -682,7 +690,7 @@ function logout(){saveUser();try{localStorage.removeItem(SESS);}catch(e){}USER=n
 // in-app confirm (no browser dialogs)
 let askCb=null;function ask(text,ok,cb){$('askT').textContent=text;$('askOk').textContent=ok;askCb=cb;$('ask').hidden=false;}
 $('askNo').addEventListener('click',()=>{$('ask').hidden=true;askCb=null;});$('askOk').addEventListener('click',()=>{$('ask').hidden=true;const f=askCb;askCb=null;f&&f();});
-const SCREENS=['home','settings','record','result','pause','guide','ask','title','quest'];
+const SCREENS=['home','settings','record','result','pause','guide','ask','title','quest','online'];
 function hideAll(){menu.hidden=true;forge.hidden=true;for(const k of SCREENS)$(k).hidden=true;}
 // player profile: rank, EXP and records, saved with the parts
 const RANKS=[[1,'見習い'],[5,'念使い'],[10,'剣士'],[20,'剣豪'],[35,'剣聖']];
@@ -693,7 +701,7 @@ function grantXp(n){const P=prof(),from={lv:P.lv,xp:P.xp};P.xp+=n;let ups=0;whil
 function newCount(){return inv?Math.max(0,inv.items.filter(p=>p.id>prof().seen).length):0;}
 // pause / guide
 const pauseBtn=$('pauseBtn');
-function pauseGame(){if(!G||G.phase==='over'||!$('pause').hidden)return;G.paused=true;$('pRetry').hidden=!!G.story;$('pause').hidden=false;}
+function pauseGame(){if(!G||G.phase==='over'||!$('pause').hidden)return;if(G.net){toast('オンライン対戦中は止められません');return;}G.paused=true;$('pRetry').hidden=!!G.story;$('pause').hidden=false;}
 function resumeGame(){$('pause').hidden=true;if(G)G.paused=false;input.down=false;}
 pauseBtn.addEventListener('click',pauseGame);
 $('pRes').addEventListener('click',resumeGame);
@@ -747,7 +755,7 @@ function openSetup(kind){$('home').hidden=true;menu.hidden=false;$('drops').inne
  $('goT').textContent=pr?'練習開始':'決闘開始';renderOpts();refreshMenu();}
 document.querySelectorAll('.hb').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.go;
  if(k==='story'){openQuest();}
- else if(k==='online')toast('オンライン対戦は準備中です');
+ else if(k==='online')openOnline();
  else if(k==='cpu'||k==='practice')openSetup(k);
  else if(k==='custom'){forgeFrom='home';$('home').hidden=true;forge.hidden=false;renderForge();}
  else if(k==='record')openRecord();}));
@@ -1257,7 +1265,7 @@ function AC(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
  {const L=Math.floor(ac.sampleRate*1.4),ir=ac.createBuffer(2,L,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2);}
   const cv=ac.createConvolver();cv.buffer=ir;REV=ac.createGain();REV.gain.value=.22;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;REV.connect(hp).connect(cv).connect(cp);}
  NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.2+(Math.random()*2-1)*.8;d[i]=b;}}return ac;}
-function snd(f,d=.12,v=.18,type='triangle'){if(!VOL)return;try{const a=AC(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.5,t+d);g.gain.value=v*.6;g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(MST);o.start();o.stop(t+d);}catch(e){}}
+function snd(f,d=.12,v=.18,type='triangle'){netEv(['n',[f,d,v,type]]);if(!VOL)return;try{const a=AC(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.5,t+d);g.gain.value=v*.6;g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(MST);o.start();o.stop(t+d);}catch(e){}}
 function noise(dur,type,f,q,g0,f2,delay=0){if(!VOL)return;try{const a=AC(),t=a.currentTime+delay,s=a.createBufferSource();s.buffer=NB;const bf=a.createBiquadFilter();bf.type=type;bf.frequency.setValueAtTime(f,t);if(f2)bf.frequency.exponentialRampToValueAtTime(f2,t+dur);bf.Q.value=q;
  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g0,t+Math.min(.015,dur*.3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bf).connect(g).connect(MST);s.start(t,Math.random()*.4);s.stop(t+dur+.05);}catch(e){}}
 // steel blade: modes of a free bar (1, 2.76, 5.40, 8.93, 13.3, 19.9), each a slightly detuned pair so the ring shimmers
@@ -1269,7 +1277,7 @@ function ring(f,dur,g0,bright=1,wet=1){if(!VOL)return;try{const a=AC(),t=a.curre
 function thump(f,dur,g0){if(!VOL)return;try{const a=AC(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+dur);g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(MST);o.start(t);o.stop(t+dur);}catch(e){}}
 function bell(f,dur,g0){[.5,1,1.19,1.56,2,2.51,3.01].forEach((r,i)=>ring(f*r,dur*(i<2?1:.6),g0/(1+i*.5),.3,1.4));}
 const BLADEF={uchi:760,ooda:520,kod:1050};
-const SFX={
+const SFX0={
  // v: 0..1 how hard; f: blade pitch
  clang:(hi,f)=>{const v=hi===true?1:typeof hi==='number'?Math.min(1.3,hi):.6,F=(f||760)*(1+(Math.random()-.5)*.08);
   noise(.012,'highpass',5000,.7,.5*v);noise(.05,'bandpass',3200,1.4,.45*v);thump(180,.08,.25*v);
@@ -1359,7 +1367,7 @@ const tip=s=>[s.x+Math.cos(s.ang)*s.b.len,s.y+Math.sin(s.ang)*s.b.len];
 // ---------- state
 const VS=650,VHIT=900,VSHALLOW=430,GAIN=1.7,DUEL_T=15,ROUND_T=30;
 let G=null;const pops=[];
-function pop(txt,x,y,col='#fff',big=0){if(big!==1&&pops.some(p=>p.txt===txt&&p.t<.6))return;{const sm=pops.filter(p=>p.big!==1);if(big!==1&&sm.length>=3)pops.splice(pops.indexOf(sm[0]),1);}const scr=x===200||big===1;if(x===200)x=W/2;if(scr&&y>H-24)y=H-48;if(big===1&&y<SH){for(let i=pops.length-1;i>=0;i--)if(pops[i].big===1&&pops[i].y<SH)pops.splice(i,1);x=W/2;y=120;}pops.push({txt,x,y,col,big,t:0,scr});}
+function pop(txt,x,y,col='#fff',big=0){if(!(x===200&&big!==1))netEv(['p',txt,x,y,col,big]);if(big!==1&&pops.some(p=>p.txt===txt&&p.t<.6))return;{const sm=pops.filter(p=>p.big!==1);if(big!==1&&sm.length>=3)pops.splice(pops.indexOf(sm[0]),1);}const scr=x===200||big===1;if(x===200)x=W/2;if(scr&&y>H-24)y=H-48;if(big===1&&y<SH){for(let i=pops.length-1;i>=0;i--)if(pops[i].big===1&&pops[i].y<SH)pops.splice(i,1);x=W/2;y=120;}pops.push({txt,x,y,col,big,t:0,scr});}
 function mkSide(side,bt,bb){
  const dir=side?-1:1,bx=side?W/2+210:W/2-210,b=bb||BL[bt],hx=bx+dir*14,hy=FLOOR-56;
  const sw={b,bt,cx:bx+dir*78,cy:FLOOR-96,x:0,y:0,ang:-Math.PI/2+dir*.25,om:0,guard:false,st:'idle',t:0,trail:[],armed:false,armT:0,fast:false,hit:false,peak:0,vtx:0,vty:0,vhx:0,vhy:0,vx:0,vy:0,spin:0};
@@ -1399,7 +1407,7 @@ function resetRound(){
  for(const e of G.p){const n=mkSide(e.side,e.sw.bt,e.sw.b);e.sw=n.sw;e.hitT=0;e.nen=100;e.slowT=e.wardT=e.flameT=e.pullT=0;}
  G.bolts=[];G.proj=[];
  mv.id=null;
- G.intro=G.round===1&&G.mode==='match'&&!G.introDone;G.introDone=true;G.waves=[];
+ G.intro=G.round===1&&G.mode==='match'&&!G.introDone;G.introDone=true;G.waves=[];if(G.net&&G.net.role==='host'){G.waves.push=function(...x){x.forEach(w=>netEv(['w',w]));return Array.prototype.push.apply(this,x);};}
  G.rt=0;G.duelOn=false;
  G.phase='ready';G.pt=G.intro?INTRO_T:1.1;G.cd=0;G.ai={mode:'guard',t:LV[G.lvl].period,hist:[],k:0,mem:(G.ai&&G.ai.mem)||((prof()||{}).aiMem||[]).slice()};if(G.ai.mem.length!==8)G.ai.mem=new Array(8).fill(0);G.ai2={mode:'guard',t:1.2,hist:[],k:0};input.rebase=true;
 }
@@ -1653,7 +1661,7 @@ function flameMul(A){return A.flameT>0?1.35:1;}
 function recoil(A){const a=A.sw;a.hit=true;a.fast=false;stagger(A,.3);a.cx-=A.dir*34;a.fx=a.cx;a.fy=a.cy;syncHilt(a);if(A.side===0)input.rebase=true;}
 function speedPop(A,x,y){const v=Math.round(A.sw.peak||0);if(A.side===0){G.stats.max=Math.max(G.stats.max,v);pop('振り '+v,200,166,'#9ff7ea',2);}}
 const sparks=[];
-function spark(x,y,big){for(let i=0;i<(big?16:9);i++){const a=i/(big?16:9)*6.28;sparks.push({x,y,vx:Math.cos(a)*(big?260:160),vy:Math.sin(a)*(big?260:160),t:.25});}}
+function spark(x,y,big){netEv(['k',x,y,big]);for(let i=0;i<(big?16:9);i++){const a=i/(big?16:9)*6.28;sparks.push({x,y,vx:Math.cos(a)*(big?260:160),vy:Math.sin(a)*(big?260:160),t:.25});}}
 function gain(e,v){if(!e||G.mode==='bind')return;v*=.65;const was=e.gauge||0;e.gauge=Math.min(100,was+v*(1+FX(e.sw.b,'gauge')));if(was<100&&e.gauge>=100){pop(e.side?'相手の魔力が満ちた':'魔力 満タン：2回タップで'+MAGIC[e.magic||'thunder'].name,200,e.side?190:H-60,e.side?'#ff9a86':'#ffd25a');snd(e.side?520:780,.3,.08,'sine');}} // 魔力 fills from play: guards, beats, being hit, and time
 function point(X,Y,x,y){
  if(G.kind==='watch'){if(X.side===0){if(X.sw.st!=='fly')knock(X,-X.dir,-.6,x,y,'通じぬ','#cfe8ff',.4);return;}
@@ -1675,7 +1683,7 @@ function point(X,Y,x,y){
 // magic never takes a point by itself: it opens the foe up, and the sword still has to land the blow
 const MAGIC={thunder:{name:'雷撃',sub:'雷が相手の剣を追う。当たれば構えごと砕き、長い隙と念の大半を奪う',col:'#ffe95a',rgb:'255,233,90'},wind:{name:'風刃',sub:'飛ぶ斬撃。体に当たれば大きく崩れ、そのまま一本を狙える',col:'#7dffd8',rgb:'125,255,216'},slow:{name:'時の鈍り',sub:'3秒、相手の剣がとても遅くなる',col:'#8fb4ff',rgb:'143,180,255'},
  ward:{name:'念の盾',sub:'6秒、体への一撃を1回はね返し、相手を崩す',col:'#bfe3ff',rgb:'191,227,255'},flame:{name:'炎刃',sub:'5秒、軽い振りでも一本になり、弾きも強い',col:'#ff7a3a',rgb:'255,122,58'},pull:{name:'引力',sub:'相手の剣を引き寄せて崩し、念を大きく奪う',col:'#d08bff',rgb:'208,139,255'}};
-function burst(x,y,n,col,spd,life,size,o={}){const A=G.fxp||(G.fxp=[]);for(let i=0;i<n;i++){const a=o.a!=null?o.a+(Math.random()-.5)*(o.spread||6.3):Math.random()*6.283,v=spd*(.35+Math.random()*.65);
+function burst(x,y,n,col,spd,life,size,o={}){netEv(['b',x,y,n,col,spd,life,size,o]);const A=G.fxp||(G.fxp=[]);for(let i=0;i<n;i++){const a=o.a!=null?o.a+(Math.random()-.5)*(o.spread||6.3):Math.random()*6.283,v=spd*(.35+Math.random()*.65);
  A.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:life*(.6+Math.random()*.4),T:life,r:size*(.6+Math.random()*.6),col,g:o.g||0,drag:o.drag||2.5,sq:o.sq});}}
 const CPU_MAGIC=[null,'thunder','wind','flame','slow','thunder'];
 // signature moves: 中級 heavy guard-breaker, 上級 three quick thrusts, 達人 a blade that vanishes in the wind-up
@@ -1683,7 +1691,7 @@ const OOGI={2:{name:'剛断',hold:.75,sp:1.3,armed:true},3:{name:'三段突き',
 function chargeStep(e,dt){const s=e.sw;if(s.charge&&s.st==='idle'){const was=e.gauge;e.gauge=Math.min(100,e.gauge+20*dt*(1+FX(s.b,'gauge')));
   if(was<100&&e.gauge>=100){pop(e.side?'相手の魔力が満ちた':'魔力 満タン：ダブルタップで'+MAGIC[e.magic||'thunder'].name,200,e.side?190:H-60,e.side?'#ff9a86':'#ffd25a');snd(e.side?520:780,.3,.08,'sine');}}
  for(const k of ['slowT','wardT','flameT','pullT'])if(e[k]>0)e[k]-=dt;}
-function cast(X){const Y=G.p[1-X.side],k=X.magic;if(!k)return;if(X.side===0)G.stats.magic=(G.stats.magic||0)+1;X.gauge=0;X.sw.charge=false;const M=MAGIC[k];
+function cast(X){if(G.net&&G.net.role==='guest'){if(X.side===0&&X.gauge>=100)G.net.cast++;return;}const Y=G.p[1-X.side],k=X.magic;if(!k)return;if(X.side===0)G.stats.magic=(G.stats.magic||0)+1;X.gauge=0;X.sw.charge=false;const M=MAGIC[k];
  G.cut={name:M.name,col:M.col,side:X.side,t:1.1};G.slowT=Math.max(G.slowT||0,.35);G.shake=6;G.flash=.12;
  {const [hx,hy]=X.handPos||[X.hx,X.hy];G.zoom={x:hx,y:hy,t:.55};burst(hx,hy,60,M.rgb,340,.7,3.2);burst(hx,hy,14,'255,255,255',160,.4,5);G.waves&&G.waves.push({x:hx,y:hy,t:0,col:M.col},{x:hx,y:hy,t:-.12,col:M.col},{x:hx,y:hy,t:-.24,col:'#ffffff'});}
  try{ring(520,1.1,.07,1,1);ring(780,1,.05,1,1);ring(1040,.9,.04,1,1);noise(.7,'bandpass',600,.8,.35,4000);thump(55,.6,.5);}catch(e){}
@@ -1829,7 +1837,10 @@ function fitCanvas(){const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=v
 fitCanvas();addEventListener('resize',fitCanvas);window.visualViewport&&visualViewport.addEventListener('resize',fitCanvas);
 function gp(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*W/r.width,(ev.clientY-r.top)*H/r.height];}
 function anchor(x,y){const s=G.p[0].sw;input.ox=x;input.oy=y;input.fx0=s.cx;input.fy0=s.cy;s.fx=s.cx;s.fy=s.cy;}
-const canWalk=()=>false; // the wielder stays put (the user chose fixed positions)
+const canWalk=()=>false;
+$('onRand').addEventListener('click',()=>netRandom());$('onMake').addEventListener('click',()=>netRoom(null));
+$('onJoin').addEventListener('click',()=>{const k=($('onCode').value||'').replace(/\D/g,'');if(k.length!==4){netStatus('合言葉は4けたの数字です');return;}netRoom(k);});
+$('onBack').addEventListener('click',()=>{netReset();$('online').hidden=true;goHome();}); // the wielder stays put (the user chose fixed positions)
 cv.addEventListener('pointerdown',ev=>{if(G&&G.paused)return;if(G&&G.kind==='watch'&&G.phase!=='over'){if(G.talk)return;return;}
  if(!G)return;
  if(G.talk){advanceTalk();try{AC().resume();}catch(e){}return;}cv.setPointerCapture(ev.pointerId);const [x,y]=gp(ev);const now=performance.now();
@@ -1856,8 +1867,9 @@ const up=ev=>{
  if(!input.down||!G)return;input.down=false;G.p[0].sw.guard=false;G.p[0].sw.charge=false;
  if(performance.now()-input.t0<220&&input.moved<10)input.lastTap=performance.now();
 };
+const SFX={};for(const k of Object.keys(SFX0)){const f=SFX0[k];SFX[k]=typeof f==='function'?function(...a){netEv(['x',k,a]);netEv.mute=1;try{return f.apply(SFX0,a);}finally{netEv.mute=0;}}:f;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function recall(e){const s=e.sw;s.st='idle';s.vx=s.vy=0;s.spin=0;s.t=0;e.nen-=30;s.fx=s.cx;s.fy=s.cy;pop('引き戻し',s.cx,s.cy-24,e.side?'#ffb08f':'#9ff7ea');snd(760,.12,.08);
+function recall(e){if(G.net&&G.net.role==='guest'){if(e.side===0)G.net.rc++;return;}const s=e.sw;s.st='idle';s.vx=s.vy=0;s.spin=0;s.t=0;e.nen-=30;s.fx=s.cx;s.fy=s.cy;pop('引き戻し',s.cx,s.cy-24,e.side?'#ffb08f':'#9ff7ea');snd(760,.12,.08);
  if(e.side===0&&G.kind!=='watch'){input.rebase=false;anchor(input.x,input.y);}}
 function moveBody(e,v,dt){if(e.passive||e.gone)return;const o=G.p[1-e.side],gap=88;let nx=e.bx+v*dt;
  nx=e.side?clamp(nx,o.bx+gap,W-28):clamp(nx,28,o.bx-gap);const d=nx-e.bx;e.walking=Math.abs(v)>12;if(!d)return;
@@ -2263,7 +2275,8 @@ function storyPad(t){
 }
 
 // ---------- loop
-function step(dt){
+function step(dt){if(G.net&&G.net.role==='guest')return netGuestStep(dt);step0(dt);if(G.net&&G.net.role==='host')netSend();}
+function step0(dt){
  if(G.story&&storyStep(dt))return;
  G.t+=dt;
  for(const e of G.p)e.hitT=Math.max(0,e.hitT-dt);
@@ -2280,11 +2293,11 @@ function step(dt){
   if(G.kind==='watch'&&G.rt>13+G.round*2){const m=G.p[0];point(G.p[1],m,m.bx+m.dir*6,FLOOR-52);}}
  if(G.mode!=='match'&&G.phase==='live'){G.left-=dt;if(G.left<=0&&!G.bind){G.phase='over';showEnd();return;}}
  if(G.phase==='live'||G.phase==='ready'){
-  if(G.kind!=='watch')playerGuard(dt);ai(dt);if(G.kind==='watch')ai2(dt);for(const e of G.p)chargeStep(e,dt);if(G.phase==='live')magicStep(dt);
+  if(G.kind!=='watch')playerGuard(dt);if(G.net)netHostRemote(dt);else ai(dt);if(G.kind==='watch')ai2(dt);for(const e of G.p)chargeStep(e,dt);if(G.phase==='live')magicStep(dt);
   const n=6;for(let i=0;i<n;i++){for(const e of G.p)stepSword(e,dt/n);if(G.phase==='live')resolve(dt/n);if(G.phase!=='live'||G.stop>0)break;}
  }
 }
-function showEnd(){if(!G.mastDone&&G.p&&G.p[0]&&G.kind!=='watch'){G.mastDone=1;try{addMast(G.p[0].sw.bt);}catch(e){}}try{if(G.ai&&G.ai.mem&&G.kind!=='watch'){const P=prof();P.aiMem=G.ai.mem.map(v=>Math.min(6,v*.85));}}catch(e){}
+function showEnd(){if(G.net){netEnd(false);return;}if(!G.mastDone&&G.p&&G.p[0]&&G.kind!=='watch'){G.mastDone=1;try{addMast(G.p[0].sw.bt);}catch(e){}}try{if(G.ai&&G.ai.mem&&G.kind!=='watch'){const P=prof();P.aiMem=G.ai.mem.map(v=>Math.min(6,v*.85));}}catch(e){}
  if(G.story){storyOver(G.p[0].score>=(G.win||3));return;}
  if(G.run){runEnd(G.p[0].score>=G.win&&G.run.lives>0);return;}
  if(G.quest){const win=G.p[0].score>=3,P=prof();const rr=P.rec[G.lvl]||(P.rec[G.lvl]=[0,0]);rr[win?0:1]++;questClear(win);return;}
@@ -2353,6 +2366,100 @@ function drawHome(t){if(!inv)return;const hc=$('hcv'),pc=hc.getContext('2d');pc.
  pc.save();pc.translate(210,214+bob);pc.rotate(-Math.PI/4+Math.sin(t*.8)*.04);pc.scale(sc,sc);pc.translate(-(b.len-30)/2,0);
  const keep=c;c=pc;try{sword(fake,t);}finally{c=keep;}pc.restore();}
 let last=0;
+// ---------- online: peer to peer (WebRTC via the free PeerJS broker). No game server: the room's host runs the duel.
+const NETV='hayatoa-v1-',NET={peer:null,conn:null,role:null,opp:null,st:'idle',slotPeer:null};
+function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>ng(new Error('net'));document.head.appendChild(s);});}
+function netStatus(t){const el=$('onSt');if(el)el.innerHTML=t;}
+function netReset(){try{NET.conn&&NET.conn.close();}catch(e){}try{NET.peer&&NET.peer.destroy();}catch(e){}try{NET.slotPeer&&NET.slotPeer.destroy();}catch(e){}Object.assign(NET,{peer:null,conn:null,role:null,opp:null,st:'idle',slotPeer:null,seq:0});clearTimeout(NET.tm);}
+function mkPeer(id){return new Promise((ok,ng)=>{const p=id?new Peer(id,{debug:0}):new Peer({debug:0});const to=setTimeout(()=>ng(new Error('timeout')),9000);
+ p.on('open',()=>{clearTimeout(to);ok(p);});p.on('error',e=>{clearTimeout(to);ng(e);});});}
+function myCard(){const h=partOf('ha');return {t:'hello',v:1,name:USER||'剣士',bt:h.bt,b:buildBlade(),magic:inv.magic||'thunder',rate:prof().rate||1000,look:'hero'};}
+function tryConn(peer,id,ms){return new Promise(ok=>{let done=0;const c=peer.connect(id,{reliable:true,serialization:'json'});const to=setTimeout(()=>{if(!done){done=1;try{c.close();}catch(e){}ok(null);}},ms);
+ c.on('open',()=>{if(done)return;c.send({t:'knock'});});c.on('data',d=>{if(done)return;if(d&&d.t==='welcome'){done=1;clearTimeout(to);ok(c);}else if(d&&d.t==='busy'){done=1;clearTimeout(to);try{c.close();}catch(e){}ok(null);}});
+ c.on('error',()=>{if(!done){done=1;clearTimeout(to);ok(null);}});});}
+function hostWait(p){NET.role='host';p.on('connection',c=>{
+ c.on('data',d=>{if(!d)return;if(d.t==='knock'){if(NET.conn&&NET.conn!==c){c.send({t:'busy'});return;}NET.conn=c;c.send({t:'welcome'});bindConn(c);c.send(myCard());}});});}
+function bindConn(c){if(c._b)return;c._b=1;c.on('data',netRecv);c.on('close',netLost);c.on('error',netLost);}
+async function netRoom(code){netReset();NET.st='busy';try{await loadPeer();}catch(e){netStatus('通信の準備に失敗しました。電波を確認してください');NET.st='idle';return;}
+ if(code==null){ // make a room
+  for(let i=0;i<5;i++){const k=String(1000+Math.floor(Math.random()*9000));try{const p=await mkPeer(NETV+'r-'+k);NET.peer=p;hostWait(p);netStatus(`合言葉 <b class="code">${k}</b><br>相手に伝えて、入ってもらおう`);return;}catch(e){if(String(e.type)!=='unavailable-id'){netStatus('つながりませんでした。もう一度試してください');NET.st='idle';return;}}}
+  return;}
+ netStatus('部屋を探しています…');
+ try{const p=await mkPeer();NET.peer=p;const c=await tryConn(p,NETV+'r-'+code,6000);if(!c){netStatus('その合言葉の部屋は見つかりませんでした');NET.st='idle';return;}
+  NET.role='guest';NET.conn=c;bindConn(c);c.send(myCard());netStatus('部屋に入りました。まもなく始まります');}catch(e){netStatus('つながりませんでした。もう一度試してください');NET.st='idle';}}
+async function netRandom(){netReset();NET.st='busy';netStatus('相手を探しています…');try{await loadPeer();}catch(e){netStatus('通信の準備に失敗しました。電波を確認してください');NET.st='idle';return;}
+ const SL=8;let me;try{me=await mkPeer();}catch(e){netStatus('つながりませんでした。もう一度試してください');NET.st='idle';return;}NET.peer=me;
+ const order=[...Array(SL).keys()];
+ for(const i of order){if(NET.st!=='busy')return;const c=await tryConn(me,NETV+'q-'+i,1800);if(c){NET.role='guest';NET.conn=c;bindConn(c);c.send(myCard());netStatus('相手が見つかった！');return;}}
+ // nobody waiting: become a waiting host in the first free slot
+ for(const i of order){if(NET.st!=='busy')return;try{const p=await mkPeer(NETV+'q-'+i);NET.slotPeer=p;hostWait(p);netStatus('相手を待っています…<br><small>友だちと遊ぶなら「部屋を作る」が早い</small>');
+   NET.tm=setTimeout(()=>{if(!NET.conn&&NET.st==='busy'){netRandom();}},45000);return;}catch(e){}}
+ netStatus('いまは混み合っています。少し待って試してください');NET.st='idle';}
+function netLost(){if(!NET.role)return;const was=G&&G.net&&G.phase!=='over';NET.role=null;if(was){G.phase='over';toast('相手との接続が切れました');netEnd(true);}else{netStatus('相手との接続が切れました');}}
+function netSendMsg(m){try{NET.conn&&NET.conn.open&&NET.conn.send(m);}catch(e){}}
+function netRecv(d){if(!d||!d.t)return;
+ if(d.t==='hello'){NET.opp=d;if(NET.role==='host'){const th=pickTheme(),stg=cfg.stage!=='ground'?'isle':'ground';NET.go={th,stg};netSendMsg({t:'go',th,stg});netBegin();}return;}
+ if(d.t==='go'){NET.go=d;netBegin();return;}
+ if(d.t==='in'){NET.rin=d;return;}
+ if(d.t==='s'){NET.snap=d;if(d.ev)for(const e of d.ev)netPlay(e);return;}
+ if(d.t==='end'){NET.snap=d.s||NET.snap;if(G&&G.net){G.phase='over';netEnd(false,d.w);}return;}
+ if(d.t==='emo'){if(G&&G.net)pop(d.x,W-120,96,'#ffe27a',2);return;}}
+function netBegin(){const O=NET.opp,g=NET.go;if(!O||!g||NET.began)return;NET.began=1;NET.st='play';$('online').hidden=true;
+ showVS(()=>{const keepS=cfg.stage,keepB=cfg.bg,keepM=cfg.mode;cfg.stage=g.stg==='isle'?'isle':'ground';cfg.bg=g.th;cfg.mode='match';start();cfg.stage=keepS;cfg.bg=keepB;cfg.mode=keepM;
+  const bt=BL[O.bt]?O.bt:'uchi',ob={...BL[bt],...(O.b||{}),bt};const E=mkSide(1,bt,ob);E.magic=MAGIC[O.magic]?O.magic:'thunder';E.look='ronin';G.p[1]=E;
+  G.foeName=O.name;G.lvl=3;G.net={role:NET.role,ev:[],sq:0,k:0,cast:0,rc:0,lc:0,lr:0};resetRound();},O.name);
+ $('vsBr').textContent='オンライン・念位 '+(O.rate||1000);$('vsBs').textContent=(BL[O.bt]?BL[O.bt].name:'')+'・'+(MAGIC[O.magic]?MAGIC[O.magic].name:'');}
+// host: what the remote player does
+function netHostRemote(dt){const E=G.p[1],s=E.sw,r=NET.rin;if(!r)return;
+ if(s.st!=='fly'){s.fx=W-r.f[0];s.fy=r.f[1];[s.fx,s.fy]=clampF(E,s.fx,s.fy);}
+ const ok=s.st==='idle'&&G.phase==='live';s.guard=!!r.g&&ok&&(s.guard||E.nen>15);
+ if(r.k>G.net.cast){G.net.cast=r.k;if(E.gauge>=100&&G.phase==='live')cast(E);}
+ if(r.r>G.net.rc){G.net.rc=r.r;if(s.st==='fly'&&E.nen>=30&&G.phase==='live')recall(E);}}
+const NK=['cx','cy','ang','st','t','vx','vy','spin','om','fx','fy','guard','charge','fast','iai','niT','armed','flyT'];
+function packSide(e){const s=e.sw,o={};for(const k of NK)o[k]=s[k];return {s:o,nen:e.nen,gauge:e.gauge,score:e.score,slowT:e.slowT,wardT:e.wardT,flameT:e.flameT,pullT:e.pullT,hitT:e.hitT,miT:e.miT,fall:e.fall||0,hurtT:e.hurtT||0};}
+function netSend(force){const N=G.net;N.k++;if(!force&&N.k%2)return;
+ const m={t:'s',q:++N.sq,ph:G.phase,pt:G.pt,round:G.round,rt:G.rt,duelOn:G.duelOn,shake:G.shake,flash:G.flash,stop:G.stop,slowT:G.slowT,dark:G.dark||0,cut:G.cut,zoom:G.zoom,
+  p:[packSide(G.p[0]),packSide(G.p[1])],bolts:G.bolts.map(b=>({x:b.x,y:b.y,t:b.t,T:b.T,by:b.by,done:b.done,flash:b.flash})),proj:G.proj.map(p=>({x:p.x,y:p.y,vx:p.vx,vy:p.vy,by:p.by,t:p.t})),ev:N.ev};
+ N.ev=[];netSendMsg(m);}
+// guest: mirror the host's world so you stand on the left
+const mx=x=>W-x,ma=a=>Math.PI-a;
+function unpackSide(e,o,hard){const s=e.sw,h=o.s;
+ for(const k of ['nen','gauge','score','slowT','wardT','flameT','pullT','hitT','miT','fall','hurtT'])e[k]=o[k];
+ const copy=()=>{s.cx=mx(h.cx);s.cy=h.cy;s.ang=ma(h.ang);s.vx=-h.vx;s.vy=h.vy;s.spin=-h.spin;s.om=-h.om;s.st=h.st;s.t=h.t;s.flyT=h.flyT;s.vcx=0;s.vcy=0;syncHilt(s);};
+ s.guard=h.guard;s.charge=h.charge;s.iai=h.iai;s.niT=h.niT;s.armed=h.armed;
+ if(hard||h.st!=='idle'||s.st!=='idle'&&h.st==='idle'&&s.st!=='stag'){copy();return;}
+ if(s.st==='stag'&&h.st==='idle')s.st='idle';
+ const d=Math.hypot(s.cx-mx(h.cx),s.cy-h.cy);if(d>70){copy();}else if(d>14){s.cx+=(mx(h.cx)-s.cx)*.25;s.cy+=(h.cy-s.cy)*.25;}}
+function netGuestStep(dt){const S=NET.snap;G.t+=dt;for(const e of G.p)e.hitT=Math.max(0,e.hitT-dt);
+ if(S&&S.q!==G.net.lq){G.net.lq=S.q;const newR=S.round!==G.round||S.ph!=='live';
+  G.phase=S.ph==='over'?'point':S.ph;G.pt=S.pt;G.round=S.round;G.rt=S.rt;if(S.duelOn&&!G.duelOn){G.duelOn=true;}
+  G.shake=Math.max(G.shake,S.shake);G.flash=Math.max(G.flash,S.flash);G.stop=S.stop;G.slowT=S.slowT;G.dark=S.dark;
+  if(S.cut)G.cut={...S.cut,side:1-S.cut.side};if(S.zoom)G.zoom={...S.zoom,x:mx(S.zoom.x)};
+  const me=G.p[0],op=G.p[1];unpackSide(op,S.p[0],S.ph!=='live');
+  if(S.ph==='live'){unpackSide(me,S.p[1],newR&&G.net.lph!=='live');}else unpackSide(me,S.p[1],true);G.net.lph=S.ph;
+  op.sw.fx=mx(S.p[0].s.fx);op.sw.fy=S.p[0].s.fy;
+  G.bolts=S.bolts.map(b=>({...b,x:mx(b.x),by:1-b.by}));G.proj=S.proj.map(p=>({...p,x:mx(p.x),vx:-p.vx,by:1-p.by,hit:[]}));}
+ if(G.phase==='ready'){const u0=INTRO_T-G.pt;if(G.intro)introStep(u0,INTRO_T-G.pt+dt);for(const e of G.p){e.sw.fx=e.sw.cx;e.sw.fy=e.sw.cy;}input.rebase=true;return;}
+ if(G.phase==='live'){playerGuard(dt);const n=6;for(let i=0;i<n;i++){for(const e of G.p)stepSword(e,dt/n);}}
+ const s=G.p[0].sw;netSendMsg({t:'in',f:[mx(s.fx),s.fy],g:s.guard?1:0,k:G.net.cast,r:G.net.rc});}
+function netPlay(e){if(!G||!G.net)return;const k=e[0];
+ if(k==='p'){let [,txt,x,y,col,big]=e;pop(txt,x===200||big===1?x:mx(x),y,col,big);}
+ else if(k==='k'){spark(mx(e[1]),e[2],e[3]);}
+ else if(k==='b'){burst(mx(e[1]),e[2],e[3],e[4],e[5],e[6],e[7],e[8]?{...e[8],a:e[8].a!=null?Math.PI-e[8].a:undefined}:{});}
+ else if(k==='w'){G.waves&&G.waves.push({...e[1],x:mx(e[1].x)});}
+ else if(k==='x'){try{const f=SFX[e[1]];f&&f(...(e[2]||[]));}catch(err){}}
+ else if(k==='n'){try{snd(...e[1]);}catch(err){}}}
+function netEv(e){if(G&&G.net&&G.net.role==='host'&&!netEv.mute)G.net.ev.push(e);}
+function netEnd(lost,hostWin){if(!G||!G.net)return;const N=G.net;
+ if(N.role==='host'&&!lost){netSend(true);netSendMsg({t:'end',w:G.p[0].score>G.p[1].score?0:1});}
+ const myWin=lost?true:N.role==='host'?G.p[0].score>G.p[1].score:hostWin===1;
+ const P=prof(),R=P.rate||1000,O=(NET.opp&&NET.opp.rate)||1000,ex=1/(1+Math.pow(10,(O-R)/400)),nr=Math.round(R+32*((myWin?1:0)-ex));P.rate=Math.max(100,nr);
+ P.on=P.on||[0,0];P.on[myWin?0:1]++;P.games=(P.games||0)+1;saveInv();
+ const opp=NET.opp?NET.opp.name:'相手';const sc=G.p[0].score+' － '+G.p[1].score;
+ G.net=null;setTimeout(()=>{netReset();},300);if(myWin)SFX.clang(1);
+ showResult({ban:myWin?'勝利':'敗北',cls:myWin?'win':'lose',sub:`${sc}　vs ${opp}`,stats:[['念位',`${R} → ${P.rate}`],['オンライン戦績',`${P.on[0]}勝 ${P.on[1]}敗`],['一本',G.stats.hit||0],['見切り',G.stats.just||0]],xp:myWin?80:30,drops:[],again:()=>openOnline(),againT:'もう一戦'});}
+function openOnline(){hideAll();$('online').hidden=false;netReset();const P=prof();$('onRate').textContent=`念位 ${P.rate||1000}・${(P.on||[0,0])[0]}勝 ${(P.on||[0,0])[1]}敗`;netStatus('遊び方を選ぼう');}
+
 function frame(ms){const t=ms/1000,dt=Math.min(.033,t-last||.016);last=t;
  pauseBtn.hidden=!(G&&G.phase!=='over'&&menu.hidden&&$('result').hidden&&$('quest').hidden&&$('home').hidden&&forge.hidden&&$('title').hidden);
  if(G&&G.phase!=='over'&&!G.paused){if(G.stop>0)G.stop-=dt;else if(G.slowT>0){G.slowT-=dt;step(dt*.3);}else step(dt);G.shake*=Math.exp(-dt*14);}
