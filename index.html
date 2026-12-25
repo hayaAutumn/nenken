@@ -14,7 +14,7 @@
 <title>念力剣</title>
 <meta name="x-search" content="念力で浮かぶ剣1本を指で操り、横から見た1対1でCPUと打ち合う剣の対戦ゲームの試作。念で剣の真ん中をつかんで動かし、横に速く動かすと剣が回って斬る。指を止めると構えて振りを跳ね返す。相手の体に当てれば一本、3本先取。夕暮れの遺跡が舞台のファンタジー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -175,6 +175,134 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
  .tbox input{padding:6px 10px;font-size:16px}#tGo{min-height:44px}.note{font-size:11px}
  .box{padding:14px}
 }
+
+/* ===== 念力剣 game skin: black iron + gold, cut corners, mincho titles ===== */
+:root{--gold:#e2bd6e;--gold2:#9c7330;--goldT:#f3dca0;--iron:#17191c;--iron2:#24272c;--ink:#0a0b0d;--cut:10px;--min:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
+ --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.cutc,button,.box,.card{--c:var(--cut)}
+button{font-family:var(--min);font-weight:800;letter-spacing:.04em;border-radius:0;border:0;color:#e9e2d2;
+ background:var(--noise),linear-gradient(180deg,#2c3036,#1a1c20);
+ clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));
+ box-shadow:inset 0 0 0 1px rgba(226,189,110,.38),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.4)}
+button small{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;letter-spacing:0;color:#a9a294}
+button.on{color:var(--goldT);background:var(--noise),linear-gradient(180deg,#3a3122,#221d14);box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 18px rgba(226,189,110,.25)}
+button:active{transform:translateY(1px) scale(.98);filter:brightness(1.15)}
+.primary,#go,#tGo,#tCont,#rAgain{color:#2a1906!important;font-family:var(--min);font-weight:800;letter-spacing:.12em;text-shadow:0 1px 0 rgba(255,240,200,.5);
+ background:linear-gradient(180deg,#f6dc95 0%,#dcae55 45%,#b07f31 55%,#d6a64f 100%)!important;box-shadow:inset 0 0 0 1px #fff3c8,inset 0 -3px 0 rgba(90,55,10,.5),0 0 22px rgba(226,189,110,.25)}
+.primary small,#tCont small{color:#5a3f15}
+#go{font-size:22px;min-height:58px;--c:14px;animation:goGlow 2.4s ease-in-out infinite}
+@keyframes goGlow{50%{filter:brightness(1.12)}}
+.box,.fdet{background:var(--noise),linear-gradient(180deg,rgba(30,32,36,.97),rgba(16,17,20,.97));border-radius:0;--c:16px;
+ clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));
+ box-shadow:inset 0 0 0 1px rgba(226,189,110,.55),inset 0 0 0 5px rgba(10,11,13,.9),inset 0 0 0 6px rgba(226,189,110,.2)}
+h1,.bar h1,.gbar h1{font-family:var(--min);font-weight:800;letter-spacing:.18em;background:linear-gradient(180deg,#fff2c9,#d9ae5c 60%,#a77a33);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:var(--min);font-weight:800;color:#c9b27a;letter-spacing:.12em;font-size:13px}
+.back,.icon{--c:8px;border-radius:0!important;width:44px;height:44px;padding:11px;display:grid;place-items:center}
+.back svg{width:20px;height:20px;color:var(--goldT)}
+.logo{font-family:var(--min);font-weight:800;background:linear-gradient(180deg,#fff7dc,#e6c47a 55%,#9c7330);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px rgba(127,240,224,.35)) drop-shadow(0 2px 0 #000)}
+.tbox input{border-radius:0;border:1px solid rgba(226,189,110,.45);background:#0d0e10}
+/* home */
+.hb{--c:12px;border-radius:0!important;background:var(--noise),linear-gradient(180deg,rgba(40,43,49,.95),rgba(20,22,25,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 4px}
+.hb .hi{width:22px;height:22px;color:var(--gold);margin-bottom:2px}
+.hb[data-go=story]{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 20px rgba(226,189,110,.25)}
+.hb[data-go=online]{filter:saturate(.4) brightness(.8)}
+.prof{border-radius:0!important;--c:12px}
+.ava{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;background:radial-gradient(circle at 50% 40%,#2a4c50,#0b1415)}
+.badge{clip-path:none}
+/* shared top bar for full screens */
+.gbar{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:8px 14px 0;position:relative;z-index:2}
+.gbar h1{margin:0;font-size:24px;text-align:left}
+.gnote{font-size:12px;color:#b8a988;white-space:nowrap}
+/* ===== smithy ===== */
+#forge{background:#0b0908;overflow:hidden}
+.smithy{position:absolute;inset:0;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse 60% 50% at 18% 108%,rgba(255,120,30,.45),transparent 70%),radial-gradient(ellipse 70% 60% at 30% 55%,rgba(255,170,80,.12),transparent 70%),
+ url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><g fill='none' stroke='rgba(0,0,0,.55)' stroke-width='2'><path d='M0 1h120M0 31h120M30 1v30M90 1v30M0 31v29M60 31v29M120 31v29'/></g></svg>"),
+ linear-gradient(180deg,#2a2420,#171311 60%,#0c0a09)}
+.ember{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb057;box-shadow:0 0 8px #ff7a1a;animation:ember 5s linear infinite;opacity:0}
+.e1{left:12%}.e2{left:22%;animation-delay:1.3s}.e3{left:30%;animation-delay:2.6s}.e4{left:8%;animation-delay:3.7s}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(40px,-80vh);opacity:0}}
+.fmain{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:8px 14px 12px;min-height:0}
+.fleft{display:flex;flex-direction:column;gap:8px;min-height:0}
+.anvil{position:relative;flex:1;min-height:90px;display:grid;place-items:center}
+#pv{width:100%;height:100%;object-fit:contain;background:none;border-radius:0}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.slots button{min-height:58px;display:grid;grid-template-columns:30px 1fr;align-items:center;text-align:left;gap:6px;padding:4px 8px}
+.slots svg{width:28px;height:28px}
+.slots b{font-size:13px;display:block;line-height:1.15}
+.slots small{font-size:10px}
+#fStats{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin:0;font-size:12px}
+.sr{display:grid;grid-template-columns:6.4em 1fr 4.2em;white-space:nowrap;align-items:center;gap:6px;color:#cfc6b4}
+.sr i{height:6px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(226,189,110,.25);position:relative;overflow:hidden}
+.sr i u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9c7330,#f0d28c)}
+.sr i s{position:absolute;top:0;bottom:0;background:#7fe08c}.sr i s.dn{background:#ff7a6a}
+.sr em{font-style:normal;text-align:right;font-weight:700;color:#f2eadb}.sr em.up{color:#8fe39a}.sr em.dn{color:#ff9a86}
+#fStats .fx{grid-column:1/-1;color:#bfe3ff;font-size:11px}
+.fright{display:grid;grid-template-rows:auto 1fr auto;gap:6px;min-height:0}
+.fhd{font-family:var(--min);font-weight:800;color:#c9b27a;letter-spacing:.1em;font-size:13px;display:flex;justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;overflow:auto;align-content:start;padding:2px}
+.tile{--c:7px;aspect-ratio:1;min-height:0;padding:0;position:relative;display:grid;place-items:center;background:var(--noise),radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 28%,#1c1e22),#121316 75%);box-shadow:inset 0 0 0 1.5px var(--rc),inset 0 -2px 0 rgba(0,0,0,.4)}
+.tile svg{width:62%;height:62%;color:var(--rc);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--rc) 60%,transparent))}
+.tile .gl{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--min);font-size:24px;font-weight:800;color:var(--rc);margin:0;text-shadow:0 0 8px var(--rc)}
+.tile .rk{position:absolute;left:4px;top:2px;font-size:9px;font-family:"Zen Kaku Gothic New";color:var(--rc)}
+.tile .eq{position:absolute;right:0;top:0;background:var(--gold);color:#241604;font-size:9px;font-weight:900;padding:0 4px;font-family:"Zen Kaku Gothic New"}
+.tile .ar{position:absolute;right:4px;bottom:1px;font-size:11px;font-weight:900}
+.tile.sel{box-shadow:inset 0 0 0 3px var(--goldT),0 0 0 0,inset 0 0 22px rgba(243,220,160,.35)}
+.fdet{padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;min-height:84px}
+.fdet b{font-family:var(--min);font-size:16px}
+.fdet .st{font-size:12px;color:#d8d2c8}.fdet .af{font-size:11px;color:#bfe3ff;grid-column:1}
+.fdet .primary{grid-row:1/4;grid-column:2;min-height:52px;padding:0 18px;font-size:16px}
+.fdet .primary:disabled{filter:grayscale(1) brightness(.6);animation:none}
+.flash{animation:fflash .5s}
+@keyframes fflash{0%{filter:brightness(2.2)}100%{filter:none}}
+/* ===== duel hall (CPU setup) ===== */
+#menu{background:radial-gradient(ellipse 50% 70% at 28% 60%,rgba(120,40,30,.35),transparent 70%),linear-gradient(180deg,rgba(8,8,10,.86),rgba(4,4,6,.95));display:block}
+.duel{position:absolute;inset:0;display:flex;flex-direction:column}
+.dmain{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:16px;padding:4px 16px 12px;min-height:0}
+.dfoe{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0}
+#foeCv{position:absolute;inset:0 0 70px;width:100%;height:calc(100% - 70px);object-fit:contain}
+.fplate{position:relative;text-align:center;background:linear-gradient(90deg,transparent,rgba(0,0,0,.7) 20%,rgba(0,0,0,.7) 80%,transparent);padding:4px 40px;width:100%}
+.fplate small{display:block;font-size:11px;color:#c9b27a;letter-spacing:.3em}
+.fplate b{display:block;font-family:var(--min);font-weight:800;font-size:30px;line-height:1.1;letter-spacing:.2em;color:#fff1d0;text-shadow:0 0 16px rgba(255,138,107,.6)}
+.st{color:#ffd25a;letter-spacing:2px;font-size:13px}.st i{color:rgba(255,255,255,.18);font-style:normal}
+.finfo{font-size:12px;color:#cfc6b4;text-align:center;line-height:1.45;min-height:3em}
+.finfo b{color:#f2eadb}
+.dside{display:flex;flex-direction:column;gap:8px;min-height:0}
+.medals{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.medal{--c:0px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)!important;aspect-ratio:1/1.1;min-height:0;padding:0;display:grid;place-items:center;align-content:center;position:relative}
+#o-lvl .medal{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;place-items:center;align-content:center;text-align:center;padding:0;min-height:0;gap:0}#o-lvl .medal small{grid-column:auto;opacity:1}.medal b{font-size:22px;line-height:1;font-family:var(--min)}
+.medal small{font-size:9px;color:#a9a294;margin-top:2px}
+.medal .ok{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);font-size:9px;color:#8fe39a}
+.medal.on{color:#fff1d0;background:var(--noise),radial-gradient(circle,#5a2a22,#2a1512)}
+.dset{display:grid;gap:6px}
+.drow{display:grid;grid-template-columns:3.2em 1fr;align-items:center;gap:8px}
+.drow h2{margin:0}
+.forgeBtn{display:grid!important;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;text-align:left;padding:6px 10px;min-height:46px}
+.forgeBtn .ico svg{width:28px;height:28px;color:var(--gold)}
+.forgeBtn .ft{display:grid}.forgeBtn small::after{content:none}
+.forgeBtn .go2{font-size:12px;color:var(--goldT);border-left:1px solid rgba(226,189,110,.3);padding-left:10px}
+.stg button,.bgs button{min-height:40px;font-size:13px;padding:2px 4px}
+.stg small{font-size:10px}
+.bgs button{position:relative;color:#fff;text-shadow:0 1px 3px #000;background-size:cover!important}
+.bgs button[data-k=auto]{background:var(--noise),linear-gradient(135deg,#3a3f46,#1a1c20)!important}
+.bgs button[data-k=ruins]{background:linear-gradient(180deg,#24555a,#b89462 70%,#6b5032)!important}
+.bgs button[data-k=bamboo]{background:linear-gradient(180deg,#0e1a2c,#2d4a5a 60%,#1c2a33)!important}
+.bgs button[data-k=snow]{background:linear-gradient(180deg,#8fa3c0,#dfe6ef 65%,#a7b3c3)!important;color:#1c2330;text-shadow:none}
+.bgs button[data-k=star]{background:linear-gradient(180deg,#1a0f33,#5a2a7a 60%,#2a1440)!important}
+.bgs button.on{box-shadow:inset 0 0 0 3px var(--goldT)!important}
+#go{margin-top:auto}
+#modeRow[hidden]{display:none!important}
+/* VS splash */
+#vs{position:absolute;inset:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(100deg,rgba(10,40,44,.96) 0 49.6%,rgba(60,16,12,.96) 50.4% 100%);pointer-events:none}
+#vs[hidden]{display:none}
+#vs b{display:block;font-family:var(--min);font-size:40px;font-weight:800;letter-spacing:.15em;color:#fff6e0}
+#vs small{display:block;font-size:12px;letter-spacing:.3em;color:#e2bd6e}
+#vs span{font-size:13px;color:#d8d2c8}
+.vsL{text-align:right;padding-right:28px;animation:vsL .5s cubic-bezier(.2,1.2,.3,1)}.vsR{padding-left:28px;animation:vsR .5s cubic-bezier(.2,1.2,.3,1)}
+.vsX{font-family:var(--min);font-weight:800;font-size:64px;font-style:italic;background:linear-gradient(180deg,#fff2c9,#d9ae5c 60%,#a77a33);-webkit-background-clip:text;background-clip:text;color:transparent;animation:vsX .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes vsL{from{transform:translateX(-60vw)}}@keyframes vsR{from{transform:translateX(60vw)}}@keyframes vsX{from{transform:scale(3);opacity:0}}
+#vs.out{animation:fadeOut .3s forwards}@keyframes fadeOut{to{opacity:0}}
+@media (orientation:portrait){.fmain,.dmain{grid-template-columns:1fr;overflow:auto}#foeCv{position:relative;height:200px;inset:auto}}
 </style>
 </head>
 <body>
@@ -183,21 +311,29 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 <canvas id="cv" width="1440" height="810" aria-label="打ち合いの画面"></canvas>
 <button id="pauseBtn" class="icon pz" aria-label="一時停止" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
 <div id="menu" hidden>
-<div class="box">
-<div class="bar"><button id="homeBtn" class="back" aria-label="戻る">‹</button><h1 id="mt">念力剣</h1><span></span></div>
-<p id="ms">相手の剣をかいくぐり、体に一撃で一本。3本先取。</p>
-<div class="mgrid"><div class="mcol">
-<h2>相手</h2><div class="lvl" id="o-lvl"></div>
-</div><div class="mcol">
-<h2>剣</h2><button id="forgeBtn" class="forgeBtn"><span id="swName"></span><small id="swSub"></small></button>
-<h2 id="modeH">遊び方</h2><div class="opts l2" id="o-mode"></div>
-<h2>足場</h2><div class="opts l2" id="o-stage"></div>
-<h2 id="bgH">背景</h2><div class="opts l5" id="o-bg"></div>
-<button id="go">はじめる</button>
-</div></div>
+<div class="duel">
+<div class="gbar"><button id="homeBtn" class="back" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button><h1 id="mt">CPU対戦</h1><span class="gnote" id="ms"></span></div>
+<div class="dmain">
+<div class="dfoe">
+<canvas id="foeCv" width="520" height="560" aria-label="相手"></canvas>
+<div class="fplate"><small id="foeRank"></small><b id="foeName"></b><span class="st" id="foeStars"></span></div>
+<div class="finfo" id="foeInfo"></div>
+</div>
+<div class="dside">
+<div class="medals" id="o-lvl"></div>
+<div class="dset">
+<div class="drow"><h2>剣</h2><button id="forgeBtn" class="forgeBtn"><span class="ico" id="swIco"></span><span class="ft"><span id="swName"></span><small id="swSub"></small></span><span class="go2">付け替え</span></button></div>
+<div class="drow" id="modeRow"><h2 id="modeH">遊び方</h2><div class="opts l2" id="o-mode"></div></div>
+<div class="drow"><h2>足場</h2><div class="opts l2 stg" id="o-stage"></div></div>
+<div class="drow"><h2 id="bgH">背景</h2><div class="opts l5 bgs" id="o-bg"></div></div>
+</div>
+<button id="go" class="primary"><span id="goT">決闘開始</span></button>
 <div id="drops"></div>
 </div>
 </div>
+</div>
+</div>
+<div id="vs" hidden><div class="vsL"><small>あなた</small><b id="vsA"></b><span id="vsAs"></span></div><div class="vsX">VS</div><div class="vsR"><small id="vsBr"></small><b id="vsB"></b><span id="vsBs"></span></div></div>
 <div id="title" class="screen">
 <div class="tbox">
 <div class="logo">念力剣</div><div class="tag">念で剣を操る、一騎打ち</div>
@@ -220,12 +356,12 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 </div>
 <div class="ring">
 <canvas id="hcv" width="840" height="840" aria-label="いまの剣"></canvas>
-<button class="hb" data-go="story" style="left:24%;top:12%">ストーリー<small id="hStory">1章 念の目覚め</small></button>
-<button class="hb" data-go="online" style="left:76%;top:12%">オンライン対戦<small>準備中</small></button>
-<button class="hb" data-go="cpu" style="left:15%;top:50%">CPU対戦<small>3本先取</small></button>
-<button class="hb" data-go="practice" style="left:85%;top:50%">練習<small>受けの練習</small></button>
-<button class="hb" data-go="custom" style="left:24%;top:88%">カスタム<small>剣と魔法</small><span class="badge" id="hBadge" hidden></span></button>
-<button class="hb" data-go="record" style="left:76%;top:88%">記録<small>戦績・ランク</small></button>
+<button class="hb" data-go="story" style="left:24%;top:12%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>ストーリー<small id="hStory">1章 念の目覚め</small></button>
+<button class="hb" data-go="online" style="left:76%;top:12%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4 10 14M6 16l2 2-3 3-2-2zM18 16l-2 2 3 3 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>オンライン対戦<small>準備中</small></button>
+<button class="hb" data-go="cpu" style="left:15%;top:50%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4 0-6 4-6 8v10h12V11c0-4-2-8-6-8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h2M13 12h2" stroke="currentColor" stroke-width="2"/></svg>CPU対戦<small>3本先取</small></button>
+<button class="hb" data-go="practice" style="left:85%;top:50%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>練習<small>受けの練習</small></button>
+<button class="hb" data-go="custom" style="left:24%;top:88%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h12l3-3h3v4l-4 2v2H7l-2 3H3z M8 17h8v3H8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>カスタム<small>剣と魔法</small><span class="badge" id="hBadge" hidden></span></button>
+<button class="hb" data-go="record" style="left:76%;top:88%"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l3 3v15H6z M9 9h7M9 13h7M9 17h4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>記録<small>戦績・ランク</small></button>
 </div>
 <div id="hSword" class="hsword"></div>
 <div id="toast" role="status"></div>
@@ -284,12 +420,20 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 <div class="box"><p id="askT" style="text-align:center;color:#f2eee8;font-size:16px;margin:6px 0 16px"></p><div class="opts l2"><button id="askNo">やめる</button><button id="askOk" class="primary"></button></div></div>
 </div>
 <div id="forge" hidden>
-<div class="fbox">
-<div class="bar"><button id="fClose" class="back" aria-label="戻る">‹</button><h1>鍛冶場</h1><span></span></div>
-<canvas id="pv" width="680" height="150" aria-label="いまの剣"></canvas>
+<div class="smithy"><i class="ember e1"></i><i class="ember e2"></i><i class="ember e3"></i><i class="ember e4"></i>
+<div class="gbar"><button id="fClose" class="back" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button><h1>鍛冶場</h1><span class="gnote" id="fCount"></span></div>
+<div class="fmain">
+<div class="fleft">
+<div class="anvil"><canvas id="pv" width="900" height="300" aria-label="いまの剣"></canvas></div>
+<div class="slots" id="fTabs"></div>
 <div id="fStats"></div>
-<div class="opts l4" id="fTabs"></div>
-<div id="fList"></div>
+</div>
+<div class="fright">
+<div class="fhd" id="fHd"></div>
+<div id="fList" class="tiles"></div>
+<div id="fDet" class="fdet"></div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -331,10 +475,27 @@ const OPTS=[];const renderOpts=()=>OPTS.forEach(f=>f());
 const opt=(id,list,key)=>{const el=document.getElementById(id);
  const draw=()=>{el.innerHTML=list.map(([k,a,b])=>`<button data-k="${k}" class="${cfg[key]==k?'on':''}">${a}${b?`<small>${b}</small>`:''}</button>`).join('');};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=isNaN(+b.dataset.k)?b.dataset.k:+b.dataset.k;renderOpts();});OPTS.push(draw);draw();};
-{const el=document.getElementById('o-lvl'),WEP=['uchi','uchi','ooda','kod','uchi'];
- const draw=()=>{try{drawL();}catch(e){}},drawL=()=>{const R=(inv&&prof().rec)||{};el.innerHTML=LV.map((v,i)=>{const r=R[i]||[0,0],m=CPU_MAGIC[i]?MAGIC[CPU_MAGIC[i]].name:'魔法なし';
-  return `<button data-k="${i}" class="${cfg.lvl==i?'on':''}"><b>${v.name}</b><span class="st">${'★'.repeat(i+1)}<i>${'★'.repeat(4-i)}</i></span><small>${BL[WEP[i]].name}・${m}</small><em>${r[0]||r[1]?`${r[0]}勝${r[1]}敗`:'未対戦'}${r[0]?' ✓':''}</em></button>`;}).join('');};
+const FOEWEP=['uchi','uchi','ooda','kod','uchi'],FOEK=['練','初','中','上','達'],FOERANK=['見習い','念使い','剣士','剣豪','剣聖'],
+ FOEDESC=['ゆっくり打ち込んでくる。操作に慣れよう','受けを覚えた相手。構えを崩してから打て','大剣でフェイントを混ぜる。予兆の光を見よ','短剣で読みと追い討ちが鋭い。すきを見せるな','一瞬のすきも逃さない。取った高さを覚えて守る'];
+{const el=document.getElementById('o-lvl');
+ const draw=()=>{try{drawL();}catch(e){}},drawL=()=>{const R=(inv&&prof().rec)||{};
+  el.innerHTML=LV.map((v,i)=>{const r=R[i]||[0,0];return `<button data-k="${i}" class="medal ${cfg.lvl==i?'on':''}" aria-label="${v.name}"><b>${FOEK[i]}</b><small>${v.name}</small>${r[0]?'<span class="ok">✓</span>':''}</button>`;}).join('');
+  const i=cfg.lvl,r=R[i]||[0,0],m=CPU_MAGIC[i]?MAGIC[CPU_MAGIC[i]].name:'なし';
+  $('foeRank').textContent=FOERANK[i];$('foeName').textContent=LV[i].name;$('foeStars').innerHTML='★'.repeat(i+1)+'<i>'+'★'.repeat(4-i)+'</i>';
+  $('foeInfo').innerHTML=`剣 <b>${BL[FOEWEP[i]].name}</b>　魔法 <b>${m}</b>　戦績 <b>${r[0]||r[1]?r[0]+'勝'+r[1]+'敗':'未対戦'}</b><br>${FOEDESC[i]}`;
+  drawFoe();};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.lvl=+b.dataset.k;saveUser&&saveUser();renderOpts();});OPTS.push(draw);}
+function drawFoe(){const cv2=$('foeCv');if(!cv2)return;const g=cv2.getContext('2d'),i=cfg.lvl,Wd=260,Hd=280;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,Wd,Hd);
+ const aura=['#9aa0a8','#ff8a6b','#ff6a4a','#ff4a3a','#c08bff'][i];
+ let gr=g.createRadialGradient(Wd/2,Hd*.55,10,Wd/2,Hd*.55,150);gr.addColorStop(0,aura+'66');gr.addColorStop(1,aura+'00');g.fillStyle=gr;g.fillRect(0,0,Wd,Hd);
+ // the hooded figure
+ const cx=Wd/2,by=Hd-6;g.fillStyle='#120b0c';g.beginPath();g.moveTo(cx-62,by);g.quadraticCurveTo(cx-58,by-120,cx-30,by-170);g.quadraticCurveTo(cx,by-215,cx+30,by-170);g.quadraticCurveTo(cx+58,by-120,cx+62,by);g.closePath();g.fill();
+ g.strokeStyle=aura;g.globalAlpha=.7;g.lineWidth=2;g.stroke();g.globalAlpha=1;
+ g.fillStyle='#040203';g.beginPath();g.ellipse(cx,by-160,20,24,0,0,7);g.fill();
+ g.fillStyle=aura;g.shadowColor=aura;g.shadowBlur=10;g.fillRect(cx-11,by-162,7,3);g.fillRect(cx+4,by-162,7,3);g.shadowBlur=0;
+ // the sword floats beside, point up
+ const b={...BL[FOEWEP[i]],look:{ha:Math.min(4,i),tsuba:Math.min(4,i),tsuka:Math.min(4,i)},fx:{}},sw={b,bt:FOEWEP[i],trail:[],cx:cx+74,cy:by-130,x:cx+74-Math.cos(-Math.PI/2+.12)*b.len*.45,y:by-130+b.len*.45,ang:-Math.PI/2+.12,st:'idle',fast:false,guard:false,armed:false};
+ const keep=c;c=g;try{g.save();g.translate(0,0);sword({side:1,sw},0);g.restore();}catch(e){}finally{c=keep;}}
 const MODES={match:['試合','3本先取'],guard:['受け練習','60秒'],bind:['鍔迫り練習','60秒']};
 opt('o-mode',[['guard','受け練習','打ち込みを受ける']],'mode');
 opt('o-stage',[['isle','浮き岩','下からも斬れる'],['ground','地面','前の形']],'stage');
@@ -346,7 +507,11 @@ opt('o-vol',[[3,'大'],[2,'中'],[1,'小'],[0,'なし']],'vol');
 opt('o-ctl',[['new','新しい操作','剣が手に吸いつく'],['old','前の操作','ゆっくりついてくる']],'ctl');
 const applyVol=()=>{VOL=[0,.35,.7,1][cfg.vol];if(MST)MST.gain.value=VOL;};
 $('o-vol').addEventListener('click',()=>{applyVol();saveUser();});
-$('go').addEventListener('click',()=>{menu.hidden=true;$('drops').innerHTML='';withGuide(start);});
+$('go').addEventListener('click',()=>{menu.hidden=true;$('drops').innerHTML='';withGuide(()=>cfg.mode==='match'?showVS(start):start());});
+function showVS(f){const v=$('vs'),h=partOf('ha');$('vsA').textContent=USER||'あなた';$('vsAs').textContent=(h.mei||BL[h.bt].name)+'・'+MAGIC[inv.magic||'thunder'].name;
+ $('vsB').textContent=LV[cfg.lvl].name;$('vsBr').textContent=FOERANK[cfg.lvl];$('vsBs').textContent=BL[FOEWEP[cfg.lvl]].name+(CPU_MAGIC[cfg.lvl]?'・'+MAGIC[CPU_MAGIC[cfg.lvl]].name:'');
+ v.classList.remove('out');v.hidden=false;try{SFX.clang&&SFX.clang(1);}catch(e){}buzz&&buzz(30);
+ setTimeout(()=>{v.classList.add('out');f();},1250);setTimeout(()=>{v.hidden=true;},1600);}
 $('homeBtn').addEventListener('click',goHome);
 // accounts: a name and a 4-digit PIN, kept on this device only (hashed)
 const ACC='nenken.accounts.v1';let USER=null;
@@ -435,8 +600,8 @@ function refreshHome(){if(!inv)return;const h=partOf('ha'),P=prof();$('hName').t
  $('hSword').innerHTML=`<b style="color:${RAR[h.rar].col}">${partOf('ha').mei||RAR[h.rar].n}　${BL[h.bt].name}</b>${BL[h.bt].sub}・魔法 ${MAGIC[inv.magic||'thunder'].name}`;}
 function openSetup(kind){$('home').hidden=true;menu.hidden=false;$('drops').innerHTML='';
  const pr=kind==='practice';cfg.mode=pr?'guard':'match';
- $('modeH').hidden=$('o-mode').hidden=true;$('mt').textContent=pr?'練習':'CPU対戦';$('ms').textContent=pr?'60秒の練習。斬られても一本になりません。':'相手の剣をかいくぐり、体に一撃で一本。3本先取。';
- $('go').textContent='はじめる';renderOpts();refreshMenu();}
+ $('modeRow').hidden=true;$('mt').textContent=pr?'練習':'CPU対戦';$('ms').textContent=pr?'60秒・斬られても一本にならない':'3本先取・体に一撃で一本';
+ $('goT').textContent=pr?'練習開始':'決闘開始';renderOpts();refreshMenu();}
 document.querySelectorAll('.hb').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.go;
  if(k==='story'){$('home').hidden=true;startStory();}
  else if(k==='online')toast('オンライン対戦は準備中です');
@@ -448,23 +613,49 @@ $('setClose').addEventListener('click',()=>{$('settings').hidden=true;saveUser()
 // every button gives a small tick
 document.addEventListener('click',e=>{if(e.target.closest('button'))SFX.ui();},true);
 const forge=document.getElementById('forge');let fTab='ha';
+const KICO={ha:'<svg viewBox="0 0 24 24"><path d="M19 3l2 2-11 11-2-2z" fill="currentColor"/><path d="M6 13l5 5M4 20l3-3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>',
+ tsuba:'<svg viewBox="0 0 24 24"><path d="M3 10h18v4H3z" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="#000" stroke-width="1"/><path d="M11 2h2v7h-2zM11 15h2v7h-2z" fill="currentColor" opacity=".35"/></svg>',
+ tsuka:'<svg viewBox="0 0 24 24"><path d="M10 3h4v14h-4z" fill="currentColor"/><path d="M10 6l4 2M10 9l4 2M10 12l4 2" stroke="#000" stroke-width="1.2"/><circle cx="12" cy="20" r="2.6" fill="currentColor"/></svg>',
+ magic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4l2.2 5.6 6 .4-4.6 3.8 1.5 5.8L12 16.4 6.9 19.6l1.5-5.8L3.8 10l6-.4z" fill="currentColor"/></svg>'};
+const MGL={thunder:'雷',wind:'風',slow:'鈍',ward:'盾',flame:'炎',pull:'引'};let fSel=null;
 function refreshMenu(){if(!inv)return;const h=partOf('ha');document.getElementById('swName').textContent=partOf('ha').mei?partOf('ha').mei+'　'+BL[h.bt].name:BL[h.bt].name;
- document.getElementById('swSub').textContent=`${BL[h.bt].sub}・魔法 ${MAGIC[inv.magic||'thunder'].name}`;}
+ document.getElementById('swSub').textContent=`${BL[h.bt].sub}・魔法 ${MAGIC[inv.magic||'thunder'].name}`;const ic=$('swIco');if(ic)ic.innerHTML=KICO.ha;}
 function statsHTML(){const b=buildBlade();const fx=Object.entries(b.fx).map(([k,v])=>afText({k,v},1));
  return `<div>刀身 ${b.name}（${b.sub}）</div><div>魔法 ${MAGIC[inv.magic||'thunder'].name}</div><div>長さ ${b.len}・重さ ${b.m}</div><div>切れ味 +${Math.round(b.cut*100)}%</div><div>ジャスト受け ${b.jw.toFixed(2)}秒</div><div>操り +${Math.round((b.ctl-1)*100)}%</div>`+(fx.length?`<div class="fx">効果：${fx.join('・')}</div>`:'');}
-function drawPreview(){const pc=document.getElementById('pv').getContext('2d');pc.setTransform(3,0,0,3,0,0);pc.clearRect(0,0,227,50);
- const b=buildBlade(),s={b,bt:partOf('ha').bt,trail:[],x:113-b.len/2+10,y:25,cx:113,cy:25,ang:0,st:'idle',fast:false,guard:false,armed:false};
- const keep=c;c=pc;try{sword({side:0,sw:s},0);}finally{c=keep;}}
+function drawPreview(pb){const pc=$('pv').getContext('2d'),Wd=300,Hd=100;pc.setTransform(3,0,0,3,0,0);pc.clearRect(0,0,Wd,Hd);
+ // anvil
+ const ax=Wd/2,ay=70;pc.fillStyle='#0d0d0f';pc.beginPath();pc.moveTo(ax-80,ay);pc.lineTo(ax+60,ay);pc.quadraticCurveTo(ax+92,ay+2,ax+104,ay-6);pc.lineTo(ax+70,ay+10);pc.lineTo(ax+40,ay+12);pc.lineTo(ax+30,ay+24);pc.lineTo(ax+46,ay+30);pc.lineTo(ax-56,ay+30);pc.lineTo(ax-40,ay+24);pc.lineTo(ax-50,ay+12);pc.lineTo(ax-80,ay+8);pc.closePath();pc.fill();
+ let g=pc.createLinearGradient(0,ay,0,ay+4);g.addColorStop(0,'rgba(255,190,120,.7)');g.addColorStop(1,'rgba(255,190,120,0)');pc.fillStyle=g;pc.fillRect(ax-80,ay,184,4);
+ g=pc.createRadialGradient(ax,ay-20,4,ax,ay-20,130);g.addColorStop(0,'rgba(255,170,80,.18)');g.addColorStop(1,'rgba(255,170,80,0)');pc.fillStyle=g;pc.fillRect(0,0,Wd,Hd);
+ const b=pb||buildBlade(),s={b,bt:pb?b.bt||partOf('ha').bt:partOf('ha').bt,trail:[],x:Wd/2-b.len/2+10,y:ay-12,cx:Wd/2,cy:ay-12,ang:0,st:'idle',fast:false,guard:false,armed:false};
+ if(pb&&fTab==='ha'){const p=inv.items.find(q=>q.id===fSel);if(p)s.bt=p.bt;}
+ const keep=c;c=pc;try{pc.save();pc.translate(Wd/2,ay-12);pc.scale(1.25,1.25);pc.translate(-Wd/2,-(ay-12));sword({side:0,sw:s},0);pc.restore();}finally{c=keep;}}
+function statRows(b){return [['長さ',b.len,140,v=>v],['重さ',b.m,2,v=>v],['切れ味',b.cut,.6,v=>'+'+Math.round(v*100)+'%'],['ジャスト受け',b.jw,.5,v=>v.toFixed(2)+'秒'],['操り',b.ctl-1,.5,v=>'+'+Math.round(v*100)+'%']];}
+function previewBlade(){if(fSel==null||fTab==='magic')return null;const keep=inv.eq[fTab];inv.eq[fTab]=fSel;try{return buildBlade();}finally{inv.eq[fTab]=keep;}}
 function renderForge(){
- document.getElementById('fStats').innerHTML=statsHTML();drawPreview();
- document.getElementById('fTabs').innerHTML=Object.entries(KIND).map(([k,n])=>`<button data-k="${k}" class="${fTab===k?'on':''}">${n}<small>${k==='magic'?MAGIC[inv.magic||'thunder'].name:inv.items.filter(p=>p.kind===k).length+'個'}</small></button>`).join('');
- if(fTab==='magic'){document.getElementById('fList').innerHTML=Object.entries(MAGIC).map(([k,m])=>`<button class="card ${inv.magic===k?'on':''}" data-mg="${k}"><b>${m.name}</b>　${inv.magic===k?'<span class="up">選択中</span>':''}<div class="st">${m.sub}</div></button>`).join('');return;}
- const cur=partOf(fTab),list=inv.items.filter(p=>p.kind===fTab).sort((a,b)=>b.rar-a.rar||b.main-a.main);
- document.getElementById('fList').innerHTML=list.map(p=>{const on=p.id===cur.id,d=p.main-cur.main;
-  const diff=on?'<span class="up">装備中</span>':d?`<span class="${d>0?'up':'dn'}">${p.kind==='ha'?'切れ味':p.kind==='tsuba'?'受け':'操り'} ${d>0?'▲':'▼'}</span>`:'';
-  return `<button class="card ${on?'on':''}" data-id="${p.id}"><b style="color:${RAR[p.rar].col}">${RAR[p.rar].n}</b>　${partName(p)}　${diff}<div class="st">${mainText(p)}</div>${p.af.length?`<div class="af">${p.af.map(afText).join('・')}</div>`:''}</button>`;}).join('');}
-document.getElementById('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=b.dataset.k;renderForge();});
-document.getElementById('fList').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;if(b.dataset.mg){inv.magic=b.dataset.mg;saveInv();renderForge();refreshMenu();SFX.ui();return;}inv.eq[fTab]=+b.dataset.id;saveInv();renderForge();refreshMenu();snd(1200,.12,.1);});
+ const cur=buildBlade(),pb=previewBlade(),R1=statRows(cur),R2=pb?statRows(pb):null;
+ $('fStats').innerHTML=R1.map((r,k)=>{const v=r[1],v2=R2?R2[k][1]:v,d=v2-v,f=Math.min(1,v/r[2]),f2=Math.min(1,v2/r[2]);
+  return `<div class="sr"><span>${r[0]}</span><i><u style="width:${Math.min(f,f2)*100}%"></u>${d?`<s class="${d>0?'':'dn'}" style="left:${Math.min(f,f2)*100}%;width:${Math.abs(f2-f)*100}%"></s>`:''}</i><em class="${d>0?'up':d<0?'dn':''}">${r[3](v2)}</em></div>`;}).join('')+
+  (()=>{const fx=Object.entries((pb||cur).fx).map(([k,v])=>afText({k,v},1));return fx.length?`<div class="fx">効果：${fx.join('・')}</div>`:'';})();
+ drawPreview(pb);
+ $('fCount').textContent=`部品 ${inv.items.length}`;
+ $('fTabs').innerHTML=Object.entries(KIND).map(([k,n])=>{const p=k==='magic'?null:partOf(k),col=p?RAR[p.rar].col:'#c08bff';
+  return `<button data-k="${k}" class="${fTab===k?'on':''}" style="color:${col}">${KICO[k]}<span><b style="color:#efe6d2">${n}</b><small style="color:${col}">${k==='magic'?MAGIC[inv.magic||'thunder'].name:RAR[p.rar].n}</small></span></button>`;}).join('');
+ if(fTab==='magic'){const sel=fSel||inv.magic||'thunder';
+  $('fHd').innerHTML=`<span>魔法</span><span>${Object.keys(MAGIC).length}種</span>`;
+  $('fList').innerHTML=Object.entries(MAGIC).map(([k,m])=>`<button class="tile ${sel===k?'sel':''}" data-mg="${k}" style="--rc:#c08bff"><span class="gl">${MGL[k]||'魔'}</span>${inv.magic===k?'<span class="eq">E</span>':''}</button>`).join('');
+  const m=MAGIC[sel];$('fDet').innerHTML=`<b style="color:#d9b8ff">${m.name}</b><div class="st">${m.sub}</div><div class="af">魔力が満ちたら、2回タップで放つ</div><button class="primary" id="fEq" ${inv.magic===sel?'disabled':''}>${inv.magic===sel?'装備中':'装備する'}</button>`;return;}
+ const eq=partOf(fTab),list=inv.items.filter(p=>p.kind===fTab).sort((a,b)=>b.rar-a.rar||b.main-a.main);
+ if(fSel==null||!list.some(p=>p.id===fSel))fSel=eq.id;
+ $('fHd').innerHTML=`<span>${KIND[fTab]}</span><span>${list.length}個</span>`;
+ $('fList').innerHTML=list.map(p=>{const d=p.main-eq.main,col=RAR[p.rar].col;
+  return `<button class="tile ${p.id===fSel?'sel':''}" data-id="${p.id}" style="--rc:${col}" aria-label="${partName(p)}"><span class="rk">${RAR[p.rar].n}</span>${KICO[fTab]}${p.id===eq.id?'<span class="eq">E</span>':d?`<span class="ar ${d>0?'up':'dn'}">${d>0?'▲':'▼'}</span>`:''}</button>`;}).join('');
+ const p=list.find(q=>q.id===fSel)||eq,on=p.id===eq.id;
+ $('fDet').innerHTML=`<b style="color:${RAR[p.rar].col}">${RAR[p.rar].n}　${partName(p)}</b><div class="st">${mainText(p)}</div><div class="af">${p.af.length?p.af.map(afText).join('・'):'効果なし'}</div><button class="primary" id="fEq" ${on?'disabled':''}>${on?'装備中':'装備する'}</button>`;}
+$('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=b.dataset.k;fSel=null;renderForge();});
+$('fList').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;fSel=b.dataset.mg||+b.dataset.id;renderForge();SFX.ui&&SFX.ui();});
+$('fDet').addEventListener('click',e=>{if(!e.target.closest('#fEq'))return;if(fTab==='magic')inv.magic=fSel||inv.magic;else inv.eq[fTab]=fSel;saveInv();renderForge();refreshMenu();
+ try{SFX.clang(1.2);}catch(err){snd(1200,.12,.1);}const a=document.querySelector('.anvil');a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash');});
 document.getElementById('forgeBtn').addEventListener('click',()=>{forgeFrom='menu';forge.hidden=false;renderForge();});
 document.getElementById('fClose').addEventListener('click',()=>{forge.hidden=true;refreshMenu();if(inv){prof().seen=inv.nid;saveInv();}if(forgeFrom==='home'){$('home').hidden=false;refreshHome();}else if(forgeFrom==='result')$('result').hidden=false;});
 
