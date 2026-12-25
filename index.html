@@ -144,14 +144,16 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 .rec{display:grid;gap:6px}.rec div{display:flex;justify-content:space-between;background:#24211e;border-radius:8px;padding:8px 10px;font-size:14px}.rec b{font-weight:900}
 .rec h2{margin:10px 0 0}
 .box{max-height:96vh;overflow:auto}
-.screen{overflow:auto}
+.screen{overflow:auto;justify-content:safe center}
 @media (orientation:landscape) and (max-height:620px){
  #home{justify-content:center;padding:0}
  .hhead{position:absolute;top:8px;left:8px;right:8px;width:auto;max-width:none;padding:0}
  .ring{width:min(400px,calc(100vh - 16px));margin:0}
  .hb{min-height:48px;font-size:14px}
  .hsword{position:absolute;right:16px;bottom:12px;text-align:right;margin:0}
- .tbox{gap:8px}.logo{font-size:44px}.tag{margin-bottom:2px}
+ .tbox{gap:6px;width:min(560px,92vw);grid-template-columns:1fr}.logo{font-size:38px}.tag{margin-bottom:0;font-size:13px}
+ #tForm{grid-template-columns:1fr 1fr;gap:8px;align-items:end}#tForm .chk,#tForm #tGo{grid-column:1/-1}
+ .tbox input{padding:6px 10px;font-size:16px}#tGo{min-height:44px}.note{font-size:11px}
  .box{padding:14px}
 }
 </style>
