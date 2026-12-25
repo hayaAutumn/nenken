@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="念力剣">
+<meta name="apple-mobile-web-app-title" content="HAYATOA">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>念力剣</title>
+<title>HAYATOA</title>
 <meta name="x-search" content="念力で浮かぶ剣1本を指で操り、横から見た1対1でCPUと打ち合う剣の対戦ゲームの試作。念で剣の真ん中をつかんで動かし、横に速く動かすと剣が回って斬る。指を止めると構えて振りを跳ね返す。相手の体に当てれば一本、3本先取。夕暮れの遺跡が舞台のファンタジー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -349,7 +349,8 @@ div.qrow{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shad
 .hgem{margin-left:auto;margin-right:8px}
 #quest{background:radial-gradient(ellipse 60% 70% at 70% 40%,rgba(90,200,255,.25),transparent 70%),linear-gradient(160deg,#2a2f8a,#1a1450 60%,#120a2a)}
 .qmain{flex:1;display:grid;grid-template-columns:110px 1fr 1fr;gap:12px;padding:6px 14px 12px;min-height:0}
-.qch{display:grid;gap:8px;align-content:start}
+.qch{display:grid;gap:6px;align-content:start;overflow-y:auto;touch-action:pan-y;padding-bottom:6px}.qch button{min-height:44px!important;font-size:12px!important}
+.kk{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:12px;color:#fff;font-weight:900}.kk i{height:10px;border-radius:5px;background:linear-gradient(90deg,#ff5a5a,#7a1a2a);border:2px solid var(--ink);overflow:hidden}.kk u{display:block;height:100%;background:linear-gradient(90deg,#bff7ff,#5ad0ff)}
 .qch button{min-height:62px;font-size:14px;line-height:1.15}
 .qlist{display:grid;gap:7px;align-content:start;overflow:auto;padding:3px}
 .qrow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;text-align:left;padding:6px 10px;min-height:56px}
@@ -428,7 +429,7 @@ div.qrow{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shad
 <div id="vs" hidden><div class="vsL"><small>あなた</small><b id="vsA"></b><span id="vsAs"></span></div><div class="vsX">VS</div><div class="vsR"><small id="vsBr"></small><b id="vsB"></b><span id="vsBs"></span></div></div>
 <div id="title" class="screen">
 <div class="tbox">
-<div class="logo">念力剣</div><div class="tag">念で剣を操る、一騎打ち</div>
+<div class="logo">HAYATOA</div><div class="tag">ハヤトア ―― 念で剣を操る、一騎打ち</div>
 <div id="tResume" hidden><button id="tCont" class="primary">つづける<small id="tContN"></small></button><button id="tOther" class="link">別の名前で入る</button></div>
 <div id="tForm">
 <label>名前<input id="tName" maxlength="10" autocomplete="username" placeholder="10文字まで"></label>
@@ -567,9 +568,10 @@ const BL={uchi:{name:'ロングソード',sub:'見切りやすい・万能',len:
  kod:{name:'短剣',sub:'速くすきが短い・当たり負けする',len:66,m:.6,sp:'',jw:.16,hitK:.94,gK:.75}};
 const LV=[{name:'練習',r:.45,fs:800,period:3.2,punish:0,hold:.6,track:0,guard:0,feint:0,bind:.35,read:0,cover:0},
  {name:'初級',r:.34,fs:1150,period:2.6,punish:0,hold:.42,track:0,guard:1,feint:0,bind:.5,read:0,cover:0},
- {name:'中級',r:.2,fs:1650,period:1.8,punish:1,hold:.26,track:1,guard:1,feint:.3,bind:.65,read:.6,cover:170},
- {name:'上級',r:.1,fs:2100,period:1.1,punish:1,hold:.14,track:1,guard:1,feint:.45,bind:.85,read:1,cover:220,adapt:1},
- {name:'達人',r:.07,fs:2500,period:.85,punish:1,hold:.09,track:1,guard:1,feint:.55,bind:.9,read:1.2,cover:240,adapt:1}];
+ {name:'中級',r:.17,fs:1800,period:1.45,punish:1,hold:.22,track:1,guard:1,feint:.35,bind:.65,read:.7,cover:180,aim:.6},
+ {name:'上級',r:.09,fs:2250,period:.9,punish:1,hold:.12,track:1,guard:1,feint:.5,bind:.85,read:1.1,cover:230,adapt:1,aim:.85,thrust:.3,jg:.35},
+ {name:'達人',r:.06,fs:2600,period:.7,punish:1,hold:.08,track:1,guard:1,feint:.55,bind:.9,read:1.3,cover:250,adapt:1,aim:1,thrust:.35,jg:.6},
+ {name:'剣王',r:.045,fs:2850,period:.55,punish:1,hold:.06,track:1,guard:1,feint:.6,bind:.95,read:1.45,cover:265,adapt:1,aim:1,thrust:.4,jg:.8}];
 const WD={fa:{name:'ファンタジー',spark:'#fff3c0',pad:'#7ff0e0',
  side:[{glow:'#7ff0e0',trail:'127,240,224',rim:'#9ff7ea',cloak:'#0e1719'},{glow:'#ff8a6b',trail:'255,138,107',rim:'#ffb08f',cloak:'#1a0f11'}]}};
 const hot=window.claude?.hot;
@@ -582,11 +584,11 @@ const OPTS=[];const renderOpts=()=>OPTS.forEach(f=>f());
 const opt=(id,list,key)=>{const el=document.getElementById(id);
  const draw=()=>{el.innerHTML=list.map(([k,a,b])=>`<button data-k="${k}" class="${cfg[key]==k?'on':''}">${a}${b?`<small>${b}</small>`:''}</button>`).join('');};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=isNaN(+b.dataset.k)?b.dataset.k:+b.dataset.k;renderOpts();});OPTS.push(draw);draw();};
-const FOEWEP=['uchi','uchi','ooda','kod','uchi'],FOEK=['練','初','中','上','達'],FOERANK=['見習い','念使い','剣士','剣豪','剣聖'],
+const FOEWEP=['uchi','uchi','ooda','kod','uchi','ooda'],FOEK=['練','初','中','上','達','王'],FOERANK=['見習い','念使い','剣士','剣豪','剣聖','剣王'],
  FOEDESC=['ゆっくり打ち込んでくる。操作に慣れよう','受けを覚えた相手。構えを崩してから打て','大剣でフェイントを混ぜる。予兆の光を見よ','短剣で読みと追い討ちが鋭い。すきを見せるな','一瞬のすきも逃さない。取った高さを覚えて守る'];
 {const el=document.getElementById('o-lvl');
  const draw=()=>{try{drawL();}catch(e){}},drawL=()=>{const R=(inv&&prof().rec)||{};
-  el.innerHTML=LV.map((v,i)=>{const r=R[i]||[0,0];return `<button data-k="${i}" class="medal ${cfg.lvl==i?'on':''}" aria-label="${v.name}"><b>${FOEK[i]}</b><small>${v.name}</small>${r[0]?'<span class="ok">✓</span>':''}</button>`;}).join('');
+  el.innerHTML=LV.slice(0,5).map((v,i)=>{const r=R[i]||[0,0];return `<button data-k="${i}" class="medal ${cfg.lvl==i?'on':''}" aria-label="${v.name}"><b>${FOEK[i]}</b><small>${v.name}</small>${r[0]?'<span class="ok">✓</span>':''}</button>`;}).join('');
   const i=cfg.lvl,r=R[i]||[0,0],m=CPU_MAGIC[i]?MAGIC[CPU_MAGIC[i]].name:'なし';
   $('foeRank').textContent=LOOK[['apprentice','ronin','merc','assassin','saint'][i]].name+'・'+FOERANK[i];$('foeName').textContent=LV[i].name;$('foeStars').innerHTML='★'.repeat(i+1)+'<i>'+'★'.repeat(4-i)+'</i>';
   $('foeInfo').innerHTML=`剣 <b>${BL[FOEWEP[i]].name}</b>　魔法 <b>${m}</b>　戦績 <b>${r[0]||r[1]?r[0]+'勝'+r[1]+'敗':'未対戦'}</b><br>${FOEDESC[i]}`;
@@ -917,10 +919,44 @@ const LOOK={
  merc:{name:'傭兵',hair:'#a8542a',skin:'#e2b48c',eye:'#4a3a2a',coat:'#7a5a3a',coat2:'#56402a',under:'#a89070',pants:'#4a3a2a',boots:'#3a2a1c',trim:'#ffb070',helm:'nasal',plume:'#ff5a3a',beard:'#a8542a',pauld:1,bulk:1.15,chest:'plate',plate:'#9aa2ae',glove:'#56402a'},
  assassin:{name:'暗殺者',skin:'#efd0b2',eye:'#ff4a6a',coat:'#2a2436',coat2:'#1a1624',under:'#3a3048',pants:'#1e1a28',boots:'#141018',trim:'#ff6a8a',hood:1,mask:'#1a1624',scarf:'#ff3b5c',tails:1,slim:.9,glove:'#141018'},
  saint:{name:'剣聖',hair:'#eef0f8',hairS:'long',skin:'#f4dcc4',eye:'#5aa0ff',coat:'#f2f0fa',coat2:'#c8c6e0',under:'#2a3468',pants:'#2a3468',boots:'#2a2a44',trim:'#ffd86a',cape:'#2a3468',circlet:'#ffd86a',chest:'plate',plate:'#e8e4ff',glove:'#2a3468'}};
+Object.assign(LOOK,{
+ kohaku:{name:'コハク',hair:'#e0843a',hairS:'short',skin:'#f6d6ba',eye:'#e0843a',coat:'#c8553a',coat2:'#93382a',under:'#f2e6cc',pants:'#4a3a2a',boots:'#5a3a26',trim:'#ffd86a',band:'#ffd86a',glove:'#7a4a2a'},
+ specter:{name:'亡霊',ghost:1,skin:'#3a2c58',eye:'#d6a8ff',coat:'#3a2c58',coat2:'#1e1530',under:'#2a2040',pants:'#1e1530',boots:'#150e26',trim:'#c08bff',hood:1,cape:'#1e1530',tatter:1,smoke:'#7a4cc0',glove:'#1e1530'},
+ monk:{name:'破戒僧',hairS:'bald',hair:'#e6c4a0',skin:'#e0b890',eye:'#8a2a2a',coat:'#5a2a4a',coat2:'#3a1a30',under:'#d8b060',pants:'#3a1a30',boots:'#2a1a18',trim:'#d8b060',robe:1,beard:'#3a2a24',bulk:1.12,glove:'#e0b890'},
+ hermit:{name:'隠者',hair:'#d8dce6',hairS:'long',skin:'#e6c8aa',eye:'#4a6a8a',coat:'#e8ecf2',coat2:'#aab4c4',under:'#5a6a80',pants:'#5a6a80',boots:'#3a4250',trim:'#9fd0ff',robe:1,beard:'#e8ecf2',old:1,glove:'#e6c8aa'},
+ guard:{name:'衛兵',hair:'#4a3a2a',skin:'#e6c09c',eye:'#3a4a6a',coat:'#2a4a8a',coat2:'#1a3060',under:'#c8ccd6',pants:'#2a2a3a',boots:'#2a2220',trim:'#ffd86a',helm:'nasal',plume:'#3a7aff',chest:'plate',plate:'#b8c0cc',glove:'#3a2a1c'},
+ knight:{name:'刻印の騎士',skin:'#2a2236',eye:'#ff4a4a',coat:'#3a3048',coat2:'#1e1828',under:'#2a2236',pants:'#1e1828',boots:'#141018',trim:'#ff4a4a',helm:'horn',cape:'#2a0e14',chest:'plate',plate:'#5a5068',smoke:'#a02a3a',glove:'#1e1828'},
+ pirate:{name:'海賊',hair:'#2a1a14',hairS:'topknot',skin:'#d8a880',eye:'#2a6a6a',coat:'#1e4a5a',coat2:'#123440',under:'#f2ead6',pants:'#3a2a20',boots:'#2a1a14',trim:'#ffd86a',band:'#d83a3a',scarf:'#d83a3a',tails:1,scar:1,glove:'#3a2a20'},
+ self:{name:'己の影',hair:'#0e0a18',hairS:'spiky',skin:'#3a3050',eye:'#ff4a6a',coat:'#1a1428',coat2:'#0e0a18',under:'#2a2238',pants:'#120e1c',boots:'#0e0a14',trim:'#ff4a6a',scarf:'#ff3b5c',tails:1,chest:'leather',smoke:'#a02a5a',glove:'#120e1c'},
+ king:{name:'剣王',hair:'#f0e8ff',hairS:'long',skin:'#c8b8d8',eye:'#ff3a3a',coat:'#1a1028',coat2:'#0a0614',under:'#3a1a2a',pants:'#120a1c',boots:'#0a0612',trim:'#ffcf4a',cape:'#3a0a14',tatter:1,circlet:'#ffcf4a',chest:'plate',plate:'#2a2238',smoke:'#c02a3a',bulk:1.1,glove:'#120a1c'},
+ phantom:{name:'師匠の幻',ghost:1,hair:'#e9e4da',hairS:'bald',skin:'#cfe0f0',eye:'#9fd0ff',coat:'#8aa0c0',coat2:'#5a6a90',under:'#d0e0f0',pants:'#5a6a90',boots:'#3a4a6a',trim:'#cfefff',hat:1,beard:'#f2f6ff',robe:1,old:1,glove:'#cfe0f0'}});
+const WHO={'師匠':'master','名なき影':'boss','コハク':'kohaku','ドウカイ':'monk','隠者':'hermit','ガルド':'merc','ブラン':'guard','リィ':'assassin','ボルグ':'merc','ミラ':'assassin','ジン':'ronin','ヴァルト':'saint','ザハル':'pirate','ロッカ':'pirate','己の影':'self','ハヤトア・キバ':'king','ハヤトア':'saint','師匠の幻':'phantom'};
+for(const k in LOOK)LOOK[k].key=k;
 function lookOf(e){if(e.look)return LOOK[e.look];if(e.side===0)return LOOK.hero;if(typeof PAL!=='undefined'){if(e.pal===PAL.master)return LOOK.master;if(e.pal===PAL.boss)return LOOK.boss;}
  return LOOK[['apprentice','ronin','merc','assassin','saint'][G&&G.lvl!=null?G.lvl:0]];}
 // cel-shaded, ink-outlined fighters. local space: feet at y=0, facing +x, ~88 tall
 const INKC='#1a1033';
+// ---------- painted art (made with an image model, cut out offline). Falls back to the drawn shapes until loaded.
+const ART_DATA=/*ART*/null/*ENDART*/;
+const SPR={},PARTS={blade:{},guard:[],grip:[]};
+function artImg(src,cb){const im=new Image();im.onload=()=>cb(im);im.src=src;return im;}
+function tintCv(im,col,a,mode='source-atop'){const cv2=document.createElement('canvas');cv2.width=im.width;cv2.height=im.height;const g=cv2.getContext('2d');g.drawImage(im,0,0);if(a>0){g.globalCompositeOperation=mode;g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,cv2.width,cv2.height);}return cv2;}
+if(ART_DATA){
+ for(const [k,d] of Object.entries(ART_DATA.chars||{}))artImg(d.src,im=>{SPR[k]={im,white:tintCv(im,'#fff',1,'source-atop'),...d};});
+ const RT=[['#000',0],['#9fffb0',.12],['#4a8cff',.28],['#b06aff',.3],['#ffcf4a',.38]];
+ const part=(d,cb)=>artImg(d.src,im=>cb({im,d,tint:RT.map(([c2,a])=>tintCv(im,c2,a)),dull:tintCv(im,'#1a1a22',.5)}));
+ for(const [bt,L] of Object.entries(ART_DATA.blade||{})){PARTS.blade[bt]=[];L.forEach((d,i)=>part(d,P=>PARTS.blade[bt][i]=P));}
+ (ART_DATA.guard||[]).forEach((d,i)=>part(d,P=>PARTS.guard[i]=P));(ART_DATA.grip||[]).forEach((d,i)=>part(d,P=>PARTS.grip[i]=P));}
+function artSword(len,bw,lk,dull,t){const bt=lk.bt||'uchi',B=PARTS.blade[bt],Gd=PARTS.guard,Gp=PARTS.grip;
+ if(!B||!B.length||!Gd.length||!Gp.length)return false;const b=B[(lk.hs||0)%B.length],g=Gd[(lk.ts||0)%Gd.length],p=Gp[(lk.ks||0)%Gp.length];if(!b||!g||!p)return false;
+ const pick=(P,r)=>dull?P.dull:P.tint[r]||P.im,grip=Math.max(18,len*.22);
+ if(!dull&&lk.ha>=3){c.shadowColor=RAR[lk.ha].col;c.shadowBlur=8;}
+ {const k=len/b.d.w;c.drawImage(pick(b,lk.ha),2,-b.d.cy*k,len,b.d.h*k);}c.shadowBlur=0;
+ {const k=(grip+8)/p.d.w;c.drawImage(pick(p,0),-(grip+8),-p.d.cy*k,grip+8,p.d.h*k);}
+ {const gh=bw*5.6,k=gh/g.d.h,gw=g.d.w*k;c.drawImage(pick(g,lk.tsuba),-gw/2,-g.d.cy*k,gw,g.d.h*k);}
+ if(!dull){const gp=(((t*.35)%1.6)+1.6)%1.6*len-len*.2;const gg=c.createLinearGradient(gp-12,0,gp+12,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.5,'rgba(255,255,255,.35)');gg.addColorStop(1,'rgba(255,255,255,0)');c.globalCompositeOperation='lighter';c.fillStyle=gg;c.fillRect(Math.max(4,gp-12),-bw*.6,24,bw*1.2);c.globalCompositeOperation='source-over';}
+ return true;}
+function spriteOf(e,L){return SPR[L.key];}
 function fighter(e,t){
  if(e.gone)return;const sd=e.pal||WD.fa.side[e.side],L=lookOf(e),reach=e.sw&&e.sw.fast?1:0,flash=e.hitT>0,FY=e.by!=null?e.by:FLOOR,SC=(e.sc||1.08),bk=(L.bulk||1)*(L.slim||1);
  c.save();c.translate(e.bx,FY);
@@ -933,7 +969,11 @@ function fighter(e,t){
   e.lean=(e.lean||0)+(tl-(e.lean||0))*.16;e.crouch=(e.crouch||0)+(tc-(e.crouch||0))*.12;
   c.transform(1,0,-e.lean,1-e.crouch*.13,0,0);}
  const br=Math.sin(t*2.2+e.side*2),wind=Math.sin(t*3.1+e.side)*2.2+(e.sw&&e.sw.fast?-5:0)+(e.lean||0)*-20,bob=br*.6;
- if(e.hurtT>0&&Math.sin(t*60)>0)c.globalAlpha=.4;
+ if(e.hurtT>0&&Math.sin(t*60)>0)c.globalAlpha=.4;if(L.ghost)c.globalAlpha*=.62+.12*Math.sin(t*3);
+ const SP=spriteOf(e,L);
+ if(SP){const Hs=94,k=Hs/SP.h,fx=SP.fx!=null?SP.fx:SP.w/2;c.drawImage(flash?SP.white:SP.im,-fx*k,-Hs+bob*.5,SP.w*k,Hs);
+  const hx=(SP.hx-fx)*k,hy=(SP.hy-SP.h)*k;e.handPos=[e.bx+e.dir*(hx-(e.lean||0)*hy)*SC,FY+hy*(1-(e.crouch||0)*.13)*SC];
+  c.fillStyle=sd.glow;c.globalAlpha=.5+.3*Math.sin(t*6);c.beginPath();c.arc(hx,hy,4+reach*1.5,0,7);c.fill();c.globalAlpha=.16;c.beginPath();c.arc(hx,hy,11,0,7);c.fill();c.globalAlpha=1;c.restore();return;}
  const F=col=>flash?'#ffffff':col;c.lineJoin='round';c.lineCap='round';
  const sh=(path,col,shade,lw=2)=>{c.beginPath();path();c.fillStyle=F(col);c.fill();if(shade&&!flash){c.save();c.clip();c.fillStyle=shade;c.globalAlpha=.55;c.fillRect(-60,-120,58,140);c.globalAlpha=1;c.restore();}c.strokeStyle=INKC;c.lineWidth=lw;c.beginPath();path();c.stroke();};
  const limb=(pts,w,col)=>{c.strokeStyle=INKC;c.lineWidth=w+2.4;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))c.lineTo(q[0],q[1]);c.stroke();c.strokeStyle=F(col);c.lineWidth=w;c.stroke();};
@@ -1030,6 +1070,7 @@ function bladePts(bt,v,len,hw){const P=[],B=[],N=28;
  return P.concat(B.reverse());}
 function katana(len,bw,lk,dull,t,ang){
  const hw=bw*.68,grip=Math.max(18,len*.22),bt=lk.bt||'uchi',hs=lk.hs||0,ts=lk.ts||0,ks=lk.ks||0,met=TSUBA[lk.tsuba]||TSUBA[1],INK='rgba(16,10,30,.9)';
+ if(artSword(len,bw,lk,dull,t))return;
  const wrap=ks%4,pom=(ks>>2)%5,ST=STEEL[lk.ha]||STEEL[0];c.lineJoin='round';
  const mg=(a,b,col)=>{const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,'#2a2620');g.addColorStop(.35,col);g.addColorStop(.5,'#fffaf0');g.addColorStop(.7,col);g.addColorStop(1,'#2a2620');return g;};
  // ---- grip
@@ -1325,7 +1366,7 @@ let bgTurn=0;const pickTheme=()=>cfg.bg==='auto'?['ruins','bamboo','snow','star'
 function start(){
  setStage(cfg.stage!=='ground');TH=pickTheme();
  seed=12345;
- G={t:0,p:[mkSide(0,partOf('ha').bt,buildBlade()),mkSide(1,['uchi','uchi','ooda','kod','uchi'][cfg.lvl])],lvl:cfg.lvl,mode:cfg.mode,left:cfg.mode==='match'?0:60,phase:'ready',pt:1.1,round:1,ai:null,log:[],stop:0,shake:0,cd:0,flash:0,slashes:[],stats:{max:0,block:0,just:0,beat:0,hit:0,taken:0,bindw:0,bindl:0,inashi:0}};
+ G={t:0,p:[mkSide(0,partOf('ha').bt,buildBlade()),mkSide(1,FOEWEP[cfg.lvl]||'uchi')],lvl:cfg.lvl,mode:cfg.mode,left:cfg.mode==='match'?0:60,phase:'ready',pt:1.1,round:1,ai:null,log:[],stop:0,shake:0,cd:0,flash:0,slashes:[],stats:{max:0,block:0,just:0,beat:0,hit:0,taken:0,bindw:0,bindl:0,inashi:0}};
  G.p[0].magic=inv.magic||'thunder';G.p[1].magic=CPU_MAGIC[cfg.lvl];{const l=cfg.lvl,b1=G.p[1].sw.b;G.p[1].sw.b={...b1,look:{ha:Math.min(4,l),tsuba:Math.min(4,l),tsuka:Math.min(4,l),bt:G.p[1].sw.bt,hs:[0,1,2,1,0][l],ts:[0,3,1,4,2][l],ks:[0,9,6,15,18][l]}};}G.bolts=[];G.proj=[];
  resetRound();pops.length=0;pop('一本目',200,200,'#fff',1);
  window.__G=G;
@@ -1407,7 +1448,7 @@ function stepSword(e,dt){
  if(s.st!=='fly'&&s.st!=='bind'&&!s.guard){
   if(sp>VS){if(!s.fast){s.fast=true;s.hit=false;s.peak=0;s.deep=false;SFX.whoosh(e.side?sp*.6:sp);}s.peak=Math.max(s.peak,sp);if(G.p&&(s.cx-(G.p[0].bx+G.p[1].bx)/2)*e.dir>0)s.deep=true;}
   else if(s.fast&&sp<VS*.55){s.fast=false;
-   if(!s.hit&&s.deep&&s.peak>VS*1.3&&s.st==='idle'){s.st='stag';s.t=(s.bt==='kod'?.12:.26+.14*b.m)*(1-FX(b,'whiff'));pop('空振り',s.cx,s.cy-24,e.side?'#ffb08f':'#9ff7ea');}}
+   if(!s.hit&&s.deep&&s.peak>VS*1.3&&s.st==='idle'){s.st='stag';s.t=(s.bt==='kod'?.12:.26+.14*b.m)*(1-FX(b,'whiff'));if(e.side===0)G.stats.whiff=(G.stats.whiff||0)+1;pop('空振り',s.cx,s.cy-24,e.side?'#ffb08f':'#9ff7ea');}}
  }else s.fast=false;
  s.trail.push([p1[0],p1[1],sp,s.cx,s.cy]);if(s.trail.length>(s.fast?9:4))s.trail.shift();
 }
@@ -1513,6 +1554,7 @@ function point(X,Y,x,y){if(X.side===0&&G.ai){G.ai.hitY=(G.ai.hitY==null?y:G.ai.h
  {const s=X.sw,l=Math.hypot(s.vtx,s.vty)||1;G.slashes.push({x,y,dx:s.vtx/l,dy:s.vty/l,t:.35});}
  const practice=G.mode!=='match'||G.lvl===0&&Y.side===0;if(G.mode!=='match'){if(Y.side===0)G.stats.taken++;}
  if(!practice)X.score++;
+ if(Y.side===0)G.lastTaken=G.t;else if(G.t-(G.lastTaken??-9)<3)G.stats.rage=(G.stats.rage||0)+1;
  if(G.run&&Y.side===0){G.run.lives--;pop('命 −1',W/2,240,'#ff8a96',1);}
  gain(Y,35);
  pop(practice?'被弾（練習なので数えない）':X.miHit?'見切り一閃':G.rt>DUEL_T?'決着':'一本',200,170,X.side?'#ff8a7a':'#ffe27a',1);if(X.miHit){X.miHit=false;G.slowT=.9;if(X.side===0)G.stats.mikiri=(G.stats.mikiri||0)+1;}SFX.cut();spark(x,y,1);
@@ -1525,13 +1567,13 @@ const MAGIC={thunder:{name:'雷撃',sub:'予兆の後、相手の剣に雷。当
  ward:{name:'念の盾',sub:'5秒、体への一撃を1回はね返す',col:'#bfe3ff',rgb:'191,227,255'},flame:{name:'炎刃',sub:'4秒、一本に要る速さが下がり、弾きも強い',col:'#ff7a3a',rgb:'255,122,58'},pull:{name:'引力',sub:'相手の剣を引き寄せ、構えを崩す',col:'#d08bff',rgb:'208,139,255'}};
 function burst(x,y,n,col,spd,life,size,o={}){const A=G.fxp||(G.fxp=[]);for(let i=0;i<n;i++){const a=o.a!=null?o.a+(Math.random()-.5)*(o.spread||6.3):Math.random()*6.283,v=spd*(.35+Math.random()*.65);
  A.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:life*(.6+Math.random()*.4),T:life,r:size*(.6+Math.random()*.6),col,g:o.g||0,drag:o.drag||2.5,sq:o.sq});}}
-const CPU_MAGIC=[null,'thunder','wind','flame','slow'];
+const CPU_MAGIC=[null,'thunder','wind','flame','slow','thunder'];
 // signature moves: 中級 heavy guard-breaker, 上級 three quick thrusts, 達人 a blade that vanishes in the wind-up
-const OOGI={2:{name:'剛断',hold:.75,sp:1.3,armed:true},3:{name:'三段突き',hold:.45,sp:1.15,combo:3},4:{name:'霞の一閃',hold:.6,sp:1.35,fade:true},boss:{name:'影縫い',hold:.6,sp:1.25,combo:2}};
+const OOGI={2:{name:'剛断',hold:.75,sp:1.3,armed:true},3:{name:'三段突き',hold:.45,sp:1.15,combo:3},4:{name:'霞の一閃',hold:.6,sp:1.35,fade:true},boss:{name:'影縫い',hold:.6,sp:1.25,combo:2},5:{name:'千年の牙',hold:.5,sp:1.4,combo:3},kage:{name:'影縫い・極',hold:.5,sp:1.35,combo:3},ghost:{name:'霞の一閃',hold:.6,sp:1.35,fade:true}};
 function chargeStep(e,dt){const s=e.sw;if(s.charge&&s.st==='idle'){const was=e.gauge;e.gauge=Math.min(100,e.gauge+32*dt*(1+FX(s.b,'gauge')));
   if(was<100&&e.gauge>=100){pop(e.side?'相手の魔力が満ちた':'魔力 満タン：ダブルタップで'+MAGIC[e.magic||'thunder'].name,200,e.side?190:H-60,e.side?'#ff9a86':'#ffd25a');snd(e.side?520:780,.3,.08,'sine');}}
  for(const k of ['slowT','wardT','flameT','pullT'])if(e[k]>0)e[k]-=dt;}
-function cast(X){const Y=G.p[1-X.side],k=X.magic;if(!k)return;X.gauge=0;X.sw.charge=false;const M=MAGIC[k];
+function cast(X){const Y=G.p[1-X.side],k=X.magic;if(!k)return;if(X.side===0)G.stats.magic=(G.stats.magic||0)+1;X.gauge=0;X.sw.charge=false;const M=MAGIC[k];
  G.cut={name:M.name,col:M.col,side:X.side,t:1.1};G.slowT=Math.max(G.slowT||0,.35);G.shake=6;G.flash=.12;
  {const [hx,hy]=X.handPos||[X.hx,X.hy];G.zoom={x:hx,y:hy,t:.55};burst(hx,hy,60,M.rgb,340,.7,3.2);burst(hx,hy,14,'255,255,255',160,.4,5);G.waves&&G.waves.push({x:hx,y:hy,t:0,col:M.col},{x:hx,y:hy,t:-.12,col:M.col},{x:hx,y:hy,t:-.24,col:'#ffffff'});}
  try{ring(520,1.1,.07,1,1);ring(780,1,.05,1,1);ring(1040,.9,.04,1,1);noise(.7,'bandpass',600,.8,.35,4000);thump(55,.6,.5);}catch(e){}
@@ -1619,7 +1661,7 @@ function ai(dt){
   if(L.guard&&s.flyT>(L.punish?.12:.2)&&E.nen>=30&&G.mode==='match'&&Math.hypot(ps.cx-E.bx,ps.cy-(FLOOR-45))<240){recall(E);A.gT=.35;}return;}
  // threat: a fast player blade coming near
  const near=Math.min(Math.hypot(S.x-s.cx,S.y-s.cy),Math.hypot(S.x-E.bx,S.y-(FLOOR-45)));
- if(L.guard&&G.mode==='match'&&S.fast&&near<190&&A.mode!=='swing'&&s.st==='idle'){A.gT=.35;}
+ if(L.guard&&G.mode==='match'&&S.fast&&near<190&&A.mode!=='swing'&&s.st==='idle'){if(L.jg&&near>105&&!(A.gT>0)&&(A.jgRoll??(A.jgRoll=rnd()))<L.jg){}else{A.gT=.35;A.jgRoll=null;}}
  // reading: a blade coming this way, even before it is fast
  if(L.read&&G.mode==='match'&&A.mode!=='swing'&&s.st==='idle'&&A.hist.length>2){const h0=A.hist[0],h1=A.hist[Math.min(3,A.hist.length-1)],dtt=h1.t-h0.t||.016;
   const app=(h1.cx-h0.cx)/dtt*P.dir;if(app>520-L.read*200&&near<260&&!S.st.startsWith('s'))A.gT=Math.max(A.gT||0,.25);}
@@ -1647,15 +1689,15 @@ if(G.mode==='match'&&L.punish&&(S.st==='stag'||S.st==='fly')&&A.mode==='guard'){
   let gy=L.track?clamp(S.cy,FLOOR-170,ISLE?FLOOR+60:FLOOR-50):FLOOR-100;if(L.adapt&&A.hitY!=null)gy=gy*.6+A.hitY*.4;
   goal=[E.bx+E.dir*120,gy];spd=L.fs*.5;
   if(L.cover){const bx=E.bx,by=FLOOR-40,dx=(S.x+S.cx)/2-bx,dy=(S.y+S.cy)/2-by,l=Math.hypot(dx,dy)||1;goal=[bx+dx/l*105,clamp(by+dy/l*105,70,GROUND-20)];spd=L.fs*.6;}
-  if(A.t<=0){A.chg=0;A.mode='wind';A.k=0;A.hi=G.lvl===0?!A.hi:S.guard?S.cy>FLOOR-110:rnd()<.55;
+  if(A.t<=0){A.chg=0;A.mode='wind';A.k=0;A.hi=G.lvl===0?!A.hi:S.guard?S.cy>FLOOR-110:rnd()<.55;if(L.aim&&rnd()<L.aim)A.hi=S.cy>FLOOR-110;A.th=L.thrust&&rnd()<L.thrust;
    // 奥義: every few attacks a signature move with a loud, fair tell (learn it, then 見切り it)
-   A.og=(A.og||0)+1;const OG=OOGI[G.story?'boss':G.lvl];if(OG&&G.mode==='match'&&A.og>=(A.ogN||3)){A.og=0;A.ogN=2+(rnd()*3|0);A.oogi=OG;A.combo=OG.combo||1;pop('奥義・'+OG.name,200,120,'#ff7a5a',1);SFX.oogi();G.waves&&G.waves.push({x:E.bx,y:FLOOR-60,t:0,col:'#ff5a3a'});}else A.oogi=null;}
+   A.og=(A.og||0)+1;const OG=G.oogiK?OOGI[G.oogiK]:OOGI[G.kind==='boss'?'boss':G.lvl];if(OG&&G.mode==='match'&&A.og>=(A.ogN||3)){A.og=0;A.ogN=2+(rnd()*3|0);A.oogi=OG;A.combo=OG.combo||1;pop('奥義・'+OG.name,200,120,'#ff7a5a',1);SFX.oogi();G.waves&&G.waves.push({x:E.bx,y:FLOOR-60,t:0,col:'#ff5a3a'});}else A.oogi=null;}
  }else if(A.mode==='wind'){ // big readable wind-up
-  goal=A.hi?[E.bx+E.dir*140,FLOOR-235]:ISLE?[E.bx+E.dir*105,FLOOR+120]:[E.bx+E.dir*95,FLOOR-55];spd=L.fs*.5;
+  goal=A.th?[E.bx+E.dir*40,FLOOR-62]:A.hi?[E.bx+E.dir*140,FLOOR-235]:ISLE?[E.bx+E.dir*105,FLOOR+120]:[E.bx+E.dir*95,FLOOR-55];spd=L.fs*.5;
   if(A.oogi){spd=L.fs*.35;s.fade=A.oogi.fade?Math.min(1,A.k/.5):0;}
   if((Math.hypot(s.cx-goal[0],s.cy-goal[1])<22&&A.k>(A.oogi?A.oogi.hold:L.hold))||A.k>2.2){if(!A.oogi&&L.feint&&rnd()<L.feint&&!A.feinted){A.feinted=true;A.mode='guard';A.t=.35+rnd()*.3;A.k=0;}else{A.feinted=false;A.mode='swing';A.k=0;const [tx,ty]=tip(s);G.waves&&G.waves.push({x:tx,y:ty,t:.35,col:'#ffb08f'});}}
  }else if(A.mode==='swing'){
-  goal=A.hi?[P.bx-E.dir*22,FLOOR+(ISLE?70:-14)]:ISLE?[P.bx-E.dir*22,FLOOR-150]:[P.bx-E.dir*10,FLOOR-48]; // swing through, not tospd=L.fs;
+  goal=A.th?[P.bx+E.dir*10,FLOOR-48]:A.hi?[P.bx-E.dir*22,FLOOR+(ISLE?70:-14)]:ISLE?[P.bx-E.dir*22,FLOOR-150]:[P.bx-E.dir*10,FLOOR-48]; // swing through, not tospd=L.fs;
   if(A.oogi){spd=L.fs*A.oogi.sp;s.fade=0;if(A.oogi.armed&&A.k<.05)s.armed=true;}
   if(A.k>(A.oogi&&A.oogi.combo?.28:.5)){if(A.oogi&&A.combo>1){A.combo--;A.k=0;A.hi=!A.hi;const [tx,ty]=tip(s);G.waves&&G.waves.push({x:tx,y:ty,t:.3,col:'#ff5a3a'});}
    else{A.mode='guard';A.k=0;A.t=L.period*(.75+rnd()*.5)+(A.oogi?.5:0);s.armed=false;A.oogi=null;}}
@@ -1679,7 +1721,7 @@ cv.addEventListener('pointerdown',ev=>{if(G&&G.paused)return;
  if(x<W*MOVEZ&&mv.id===null&&canWalk()){Object.assign(mv,{id:ev.pointerId,sx:x,sy:y,x,y});return;}
  if(input.pid!==null&&input.pid!==ev.pointerId)return;input.pid=ev.pointerId;
  const P=G.p[0];
- if(now-input.lastTap<300&&P.gauge>=100&&G.phase==='live'&&(!G.story||G.kind==='walk'||G.kind==='boss')){cast(P);input.lastTap=0;}
+ if(now-input.lastTap<300&&P.gauge>=100&&G.phase==='live'&&(!G.story||G.kind==='walk'||G.kind==='boss'||G.kind==='duel')){cast(P);input.lastTap=0;}
  Object.assign(input,{down:true,x,y,t0:now,moved:0,sx:x,sy:y,gx:x,gy:y,still:0});anchor(x,y);input.rebase=false;
  try{AC().resume();}catch(e){}
 });
@@ -1725,7 +1767,7 @@ const PAL={master:{glow:'#ffd98a',trail:'255,217,138',rim:'#ffe7b0',cloak:'#1c17
 const T=(who,...lines)=>({k:'talk',who,lines});
 const CH1=[
  {k:'scene',scene:'master'},
- T('師匠','目を覚ましたか。お前の中に、念が宿った。','その剣を見よ。手で握るのではない。念でつかむのだ。','指で下の場所をなぞってみよ。剣の真ん中が、指についてくる。'),
+ T('師匠','目を覚ましたか。お前の中に、念が宿った。','千年前、英雄ハヤトアも、この念で闇を封じたという。','その剣を見よ。手で握るのではない。念でつかむのだ。','指で下の場所をなぞってみよ。剣の真ん中が、指についてくる。'),
  {k:'orbs',hint:'剣を光に触れさせよ'},
  T('師匠','うむ。念は届いておる。','次は斬る。剣を横に速く動かせば、剣は回って斬れる。','遅い剣では、巻藁ひとつ斬れぬぞ。'),
  {k:'dummies',hint:'速い剣で巻藁を斬れ'},
@@ -1742,22 +1784,72 @@ const CH1=[
    [['imp',0],['bat',.5],['shield',1.2],['imp',2],['bat',2.6],['brute',3.4],['imp',4.4],['bat',5]]],
   hints:['影を斬れ','飛ぶ影もいる','盾の影は、上から斬れ','大きな影の一撃は、構えて受けよ','群れを斬り抜けよ']},
  {k:'scene',scene:'boss'},
- T('影の剣士','……念の剣か。','その程度の念で、魔王さまの影を払えると思うな。','見せてもらおう。'),
+ T('名なき影','……念の剣か。','英雄ハヤトアの封印は、我が主のために解かれる。','老いぼれの弟子よ。見せてみろ。'),
  {k:'boss'},
- T('影の剣士','ぐ……。この念、ただの小僧ではない……。','いずれ、魔王城で待つ。'),
+ T('名なき影','……やるな。だが、目的は果たした。'),T('師匠','ぐっ……！　……怒りに、呑まれるな……。','念は……静けさの中に……。','ハヤトアの封印を……守れ……。'),
  {k:'end'}];
 let ST=null;
 // ---------- quests: chapter 1 is the master's training cut into stages; chapter 2 is duels on the road.
 // 念晶 (soul crystals) are the reward that matters: they feed the forge's 炉 (draw parts). First clears and stars give the most.
-const QUESTS=[
- {id:'1-1',ch:1,name:'念の目覚め',d:'師匠のもとで、念で剣を操ることを覚える。',steps:[0,4],stars:[['クリア',S=>1],['光を3つ集める',S=>1],['巻藁を3つ斬る',S=>1]],gem:3},
- {id:'1-2',ch:1,name:'受けの修行',d:'師匠の打ち込みを受け、見切りを身につける。',steps:[5,8],pre:'master',stars:[['クリア',S=>1],['見切り 2回',S=>S.just>=2],['一度も被弾しない',S=>!S.taken]],gem:5},
- {id:'1-3',ch:1,name:'麓の村',d:'村を襲う影の群れを斬り抜ける。部品が落ちることもある。',steps:[9,10],pre:'master',stars:[['クリア',S=>1],['影を20体斬る',S=>(G.W&&G.W.kills||0)>=20],['命を3つ以上残す',S=>(G.W&&G.W.hp||0)>=3]],gem:5},
- {id:'1-4',ch:1,name:'影の剣士',d:'村に影を放った剣士。大技「影縫い」の二連撃に気をつけよ。',steps:[11,14],stars:[['勝つ',S=>1],['見切り一閃を決める',S=>(S.mikiri||0)>=1],['一本も取られない',S=>G.p[1].score===0]],gem:10},
- {id:'2-1',ch:2,name:'大剣の傭兵',d:'山道をふさぐ傭兵ガルド。奥義「剛断」は構えを砕く。見切れば崩せる。',cpu:2,foe:'傭兵ガルド',stars:[['勝つ',S=>1],['見切り 2回',S=>S.just>=2],['一本も取られない',S=>G.p[1].score===0]],gem:10},
- {id:'2-2',ch:2,name:'短剣の暗殺者',d:'夜の竹林で待つ影刃のリィ。奥義「三段突き」を受けきれ。',cpu:3,foe:'影刃のリィ',bg:'bamboo',stars:[['勝つ',S=>1],['見切り一閃を決める',S=>(S.mikiri||0)>=1],['一本も取られない',S=>G.p[1].score===0]],gem:12},
- {id:'2-3',ch:2,name:'剣聖の試し',d:'古城の剣聖ヴァルト。剣が消える「霞の一閃」を見切れ。',cpu:4,foe:'剣聖ヴァルト',bg:'snow',stars:[['勝つ',S=>1],['見切り 3回',S=>S.just>=3],['一本も取られない',S=>G.p[1].score===0]],gem:15}];
-const CHN={1:'1章 念の目覚め',2:'2章 剣の道',9:'試練の塔 勝ち抜き'};
+const QUESTS=[];
+{const D=(lvl,look,foe,o={})=>({k:'duel',lvl,look,foe,...o}),WK=(waves,...hints)=>({k:'walk',waves,hints}),N=(...l)=>T('',...l);
+ const w=(n,mix,gap)=>Array.from({length:n},(_,i)=>[mix[i%mix.length],i*gap]);
+ const WL=[[w(4,['imp'],1.1),w(5,['imp','bat'],.9),w(4,['shield','imp'],1.2)],[w(5,['imp','bat'],.8),w(4,['shield','imp'],1),w(4,['brute','imp','imp'],1.2),w(6,['bat','imp'],.6)],
+  [w(6,['imp','bat','shield'],.7),w(5,['brute','imp'],1),w(6,['shield','bat'],.7),w(7,['imp','brute','bat'],.6),w(8,['imp','bat','shield','brute'],.5)]];
+ const ST3=(a,b)=>[['クリア',S=>1],a,b],DS=n=>ST3(['見切り '+n+'回',S=>S.just>=n],['一本も取られない',S=>G.p[1].score===0]),WS=n=>ST3(['影を'+n+'体斬る',S=>(G.W&&G.W.kills||0)>=n],['命を3つ以上残す',S=>(G.W&&G.W.hp||0)>=3]);
+ const Q=(id,name,d,bg,L,stars,gem,o={})=>QUESTS.push({id,ch:+id[0],name,d,bg,L,stars,gem,...o});
+ // ch1 竹林の庵
+ QUESTS.push({id:'1-1',ch:1,name:'念の目覚め',d:'師匠のもとで、念で剣を操ることを覚える。',steps:[0,4],stars:[['クリア',S=>1],['光を3つ集める',S=>1],['巻藁を3つ斬る',S=>1]],gem:3});
+ QUESTS.push({id:'1-2',ch:1,name:'受けの修行',d:'師匠の打ち込みを受け、見切りを身につける。',steps:[5,8],pre:'master',stars:[['クリア',S=>1],['見切り 2回',S=>S.just>=2],['一度も被弾しない',S=>!S.taken]],gem:5});
+ QUESTS.push({id:'1-3',ch:1,name:'麓の村',d:'村を襲う影の群れを斬り抜ける。',steps:[9,10],pre:'master',stars:WS(20),gem:5});
+ Q('1-4','竹林の亡霊','主を失い、闇に呑まれた剣が竹林をさまよう。','bamboo',[T('師匠','竹林に、主を失った剣がさまよっておる。','闇に呑まれた剣は、怒りだけで動く。','静かに受け、静かに斬れ。'),D(0,'specter','亡霊の剣',{magic:null}),T('師匠','よい。剣の魂は解き放たれた。','……だが、妙な気配がする。庵へ戻るぞ。')],DS(1),6);
+ QUESTS.push({id:'1-5',ch:1,name:'名なき影',d:'庵を襲った影の剣士。大技「影縫い」の二連撃に気をつけよ。',steps:[11,14],stars:[['勝つ',S=>1],['見切り一閃を決める',S=>(S.mikiri||0)>=1],['一本も取られない',S=>G.p[1].score===0]],gem:10});
+ // ch2 山寺
+ Q('2-1','山道の影獣','師匠を失い、ひとり山を下りる。','ruins',[N('師匠は、静かに息をひきとった。','「ハヤトアの封印を守れ」――その言葉だけを胸に、山を下りる。'),WK(WL[0],'影獣を斬れ','飛ぶ影もいる','盾の影は上から斬れ'),T('コハク','ちょっと、そこのあんた！','今の剣さばき、すごいじゃない！')],WS(12),7);
+ Q('2-2','鍛冶場を守れ','山寺の鍛冶場に影が迫る。','ruins',[T('コハク','あたしはコハク。山寺の鍛冶屋だよ。','あたし、剣の魂の声が聞こえるの。','……来る！　影がいっぱい！'),WK(WL[1],'鍛冶場を守れ','飛ぶ影に気をつけて','大きな影は構えて受けよ','あと少し！'),T('コハク','助かった！　お礼にあんたの剣、鍛えてあげる。','闇から解き放った剣の魂は「念晶」になるの。','持ってきてくれたら、炉で部品に鍛えるよ！')],WS(16),8);
+ Q('2-3','破戒僧ドウカイ','闇の念に呑まれた山寺の和尚。大剣で構えごと叩き割る。','ruins',[T('コハク','和尚さまが……闇の念に呑まれちゃった！'),T('ドウカイ','怒りこそ力よ……。','小僧、わしの剣を受けてみよ！'),D(1,'monk','破戒僧ドウカイ',{bt:'ooda'}),T('ドウカイ','……わしは、何を……。','名なき影が、封印の在処を探しておった。','第一の封印は……北の雪山じゃ。')],DS(1),8);
+ Q('2-4','泣く大剣','寺の奥で、大きな剣が泣いている。','ruins',[T('コハク','寺の奥で、大きな剣が泣いてる……。','ずっと、ずっと怒ってるの。'),D(1,'specter','亡霊の大剣',{bt:'ooda',magic:null}),T('コハク','……解き放たれたね。','ねえ、あたしも一緒に行く！　鍛冶道具なら背負えるから！')],DS(2),9);
+ Q('2-5','傭兵ガルド','峠をふさぐ傭兵。奥義「剛断」は構えを砕く。見切れば崩せる。','ruins',[T('ガルド','この峠は通さん。','雇い主は……闇の剣王さまだ。'),D(2,'merc','傭兵ガルド'),T('ガルド','チッ……強えな。','剣王の軍は、雪山の封印へ向かったぜ。')],DS(2),12);
+ // ch3 雪山
+ Q('3-1','吹雪の影獣','吹雪の中を、影の群れが進む。','snow',[T('コハク','さ、寒い……！','吹雪の中に、影がいっぱい……。'),WK(WL[1],'吹雪の影を斬れ','背後に気をつけて','大きな影だ','封印の寺はこの上！')],WS(16),10);
+ Q('3-2','氷の亡霊剣','氷に閉じ込められ、千年怒り続けた剣。','snow',[T('コハク','氷の中の剣……千年も怒ってる。','あんたの静けさで、眠らせてあげて。'),D(2,'specter','氷の亡霊剣',{magic:'slow',oogi:'ghost'})],DS(2),11);
+ Q('3-3','雪山の隠者','封印を見守ってきた隠者。お主の念を試すという。','snow',[T('隠者','師匠の弟子か。……ならば試そう。','光の念は静けさ。闇の念は怒り。','怒りは強い。だが、剣を蝕む。'),D(2,'hermit','雪山の隠者',{bt:'kod',magic:'ward'}),T('隠者','お主の剣は、まだ迷っておる。','千年前、ハヤトアはこの山で第一の封印を打った。','……影の軍勢が来るぞ。')],DS(2),12);
+ Q('3-4','雪崩の峠','封印の寺へ押し寄せる影の軍勢。','snow',[T('隠者','影の軍勢が封印の寺へ！　急げ！'),WK(WL[2],'軍勢を斬り抜けよ','盾の影','大きな影の群れ','空から来るぞ','寺はすぐそこ！')],WS(24),13);
+ Q('3-5','名なき影・再び','第一の封印を砕いた宿敵。三本先取。','snow',[T('名なき影','遅かったな。第一の封印は砕いた。','お前の師も、同じ目をしていた。'),D(3,'boss','名なき影',{bt:'ooda',pal:'boss',magic:'wind',win:3,oogi:'boss'}),T('名なき影','……腕を上げたな。だが、封印はあと四つ。'),T('コハク','……行こう。次の封印は、城塞都市だよ。')],DS(3),18);
+ // ch4 城塞都市
+ Q('4-1','城下の影','人々が笑わない街。闇の念が街を覆う。','ruins',[T('コハク','人がこんなにいるのに、誰も笑ってない……。','闇の念が、街を覆ってる。'),WK(WL[1],'路地の影を斬れ','屋根の上にも','盾の影','あと一息')],WS(16),12);
+ Q('4-2','衛兵長ブラン','よそ者を疑う衛兵長。誤解を剣で解け。','ruins',[T('ブラン','よそ者が剣を抜くな！','……その剣、闇の気配がする！'),D(2,'guard','衛兵長ブラン',{magic:'ward'}),T('ブラン','すまん……勘違いだった。','封印は、城の地下水路の奥にある。')],DS(2),13);
+ Q('4-3','刻印の騎士','闇の刻印を受け、操られた騎士。','ruins',[T('ブラン','城の騎士が、闇の刻印を……！','頼む、目を覚まさせてやってくれ！'),D(3,'knight','刻印の騎士',{bt:'ooda',magic:'flame'}),T('ブラン','……息はある。ありがとう。')],DS(2),14);
+ Q('4-4','地下水路','暗い水路の奥に、第二の封印が眠る。','ruins',[T('コハク','暗いし、くさい！','……でも、封印の声が聞こえる。'),WK(WL[2],'水路の影を斬れ','天井から来る','狭い通路だ','大きな影','封印の間はすぐそこ')],WS(24),15);
+ Q('4-5','影刃のリィ','剣王の刺客。短剣の三段突きは受けきれ。','ruins',[T('リィ','封印の番人？　ふふ、もう眠ってるよ。','剣王さまの命令でね。きみも眠りなよ。'),D(3,'assassin','影刃のリィ',{bt:'kod',magic:'flame',win:3,oogi:3}),T('リィ','……強いね。剣王さまは、きっときみを気に入る。'),T('コハク','第二の封印も……間に合わなかった。')],DS(3),20);
+ // ch5 闘技場
+ Q('5-1','大会・予選','優勝の品は「第三の封印の剣」。','star',[T('コハク','剣闘大会の優勝の品が「第三の封印の剣」なんだって！','出るしかないよね！'),D(2,'ronin','流れの剣士カイ'),T('コハク','予選突破！　この調子！')],DS(2),14);
+ Q('5-2','本戦・剛腕ボルグ','大剣ひと振りで相手を吹き飛ばす剛腕。','star',[T('ボルグ','細い腕だな。','ひと振りで、場外まで飛ばしてやる！'),D(3,'merc','剛腕ボルグ',{bt:'ooda',oogi:2})],DS(2),15);
+ Q('5-3','本戦・双影のミラ','影のように速い短剣使い。','star',[T('ミラ','見えないでしょ？　あたしの剣。'),D(3,'assassin','双影のミラ',{bt:'kod',magic:'slow',oogi:3})],DS(2),16);
+ Q('5-4','準決勝・赤鬼ジン','怒りで剣を振るう、闇に近い剣士。','star',[T('ジン','怒れ……怒ったほうが強え。','お前の中の鬼を見せてみろ！'),D(4,'ronin','赤鬼ジン',{bt:'ooda',magic:'flame',oogi:2}),T('ジン','……静かな剣だ。','なんでそんな顔で斬れる……。')],DS(3),18);
+ Q('5-5','決勝・剣聖ヴァルト','大陸一の剣士。剣が消える「霞の一閃」を見切れ。三本先取。','star',[T('ヴァルト','封印を守る者か。……一つ教えよう。','ハヤトアは闇を封じたのではない。闇と……。','いや。剣で語ろう。'),D(4,'saint','剣聖ヴァルト',{win:3,oogi:4}),T('ヴァルト','見事だ。第三の封印は君に託す。','真実は、砂漠の遺跡にある。')],DS(3),25);
+ // ch6 砂漠・遺跡
+ Q('6-1','砂嵐の影','砂嵐の向こうに、古の遺跡が眠る。','ruins',[T('コハク','砂が目に入る～！','でも、遺跡はもうすぐのはず！'),WK(WL[2],'砂嵐の影を斬れ','飛ぶ影','大きな影','群れだ','遺跡が見えた')],WS(24),16);
+ Q('6-2','遺跡の番兵','遺跡を守る巨大な影たち。','ruins',[N('千年の砂に埋もれた遺跡。','入口を、巨大な影が守っている。'),WK([w(4,['brute','shield'],1.4),w(6,['shield','brute','imp'],1),w(8,['brute','imp','shield','bat'],.7)],'番兵を斬れ','盾ごと崩せ','押し寄せる')],WS(16),17);
+ Q('6-3','盗掘団の頭ザハル','遺跡を荒らす盗掘団の頭。','ruins',[T('ザハル','ここのお宝は俺たちのもんだ！'),D(3,'pirate','盗掘団の頭ザハル',{magic:'wind'}),T('ザハル','壁画を見ちまったんだ……。','英雄ハヤトアが、泣きながら怒ってる絵を……。')],DS(2),17);
+ Q('6-4','己の影','壁画の前に立つ、もう一人の自分。','ruins',[T('コハク','壁画の前に……もう一人のあんたが！'),T('己の影','お前の怒りは、ここにある。','斬れるか？　自分を。'),D(4,'self','己の影',{bt:'uchi',magic:'thunder',oogi:4}),T('己の影','……忘れるな。お前の中にも、牙はある。')],DS(3),20);
+ Q('6-5','名なき影・三度','第四の封印を砕いた宿敵。三本先取。','ruins',[T('名なき影','第四の封印も砕いた。残るは、海の底だ。'),D(4,'boss','名なき影',{bt:'ooda',pal:'boss',magic:'wind',win:3,oogi:'kage'}),T('名なき影','……お前は、あの方に似ている。')],DS(3),26);
+ // ch7 海
+ Q('7-1','嵐の船上','最後の封印を目指し、嵐の海へ。','star',[T('コハク','船、ゆれる～！','……空から影が来るよ！'),WK([w(6,['bat'],.6),w(7,['bat','imp'],.5),w(8,['bat','bat','shield'],.5)],'空の影を斬れ','帆の上にも','嵐を斬り抜けよ')],WS(18),18);
+ Q('7-2','海賊剣士ロッカ','封印の海を荒らす海賊。','star',[T('ロッカ','この海はアタシの縄張りさ！'),D(3,'pirate','海賊剣士ロッカ',{bt:'kod',magic:'wind',oogi:3}),T('ロッカ','やるじゃないか。','沈んだ神殿なら、この真下だよ。')],DS(2),18);
+ Q('7-3','沈んだ神殿','海の底の神殿。最後の封印が眠る。','star',[T('コハク','息は念で保てるって……ほんとかなあ。'),WK(WL[2],'神殿の影を斬れ','柱の陰に','大きな影','群れ','封印の間へ')],WS(24),19);
+ Q('7-4','深海の剣霊','千年、封印を守ってきた剣の霊。','star',[T('コハク','この剣……封印の番人だ。','でも、もう闇に呑まれかけてる……！'),D(4,'specter','深海の剣霊',{magic:'slow',oogi:'ghost'})],DS(3),20);
+ Q('7-5','封印の間','最後の封印の前に、刺客が立ちはだかる。','star',[T('リィ','また会ったね。','ここで少しだけ、時間を稼がせてもらうよ。'),D(4,'assassin','影刃のリィ',{bt:'kod',magic:'flame',win:3,oogi:3}),T('名なき影','……遅い。最後の封印は砕けた。','教えてやろう。我が主の名は、ハヤトア・キバ。','千年前、闇を封じた英雄は……怒りに呑まれ、自らが闇となった。'),N('海が裂け、闇の城が空へと昇っていく――。')],DS(3),28);
+ // ch8 空中の島・闇の城
+ Q('8-1','浮き島の門','空に浮かぶ闇の城へ。','star',[T('コハク','英雄が……剣王だったなんて。','……でも、行くんでしょ？　あたしも行く。'),WK([w(7,['imp','bat','shield'],.6),w(7,['brute','bat','imp'],.6),w(8,['shield','brute','bat','imp'],.5),w(9,['brute','bat','shield','imp'],.45)],'門の影を斬れ','空から','盾と巨影','最後の群れ')],WS(26),22);
+ Q('8-2','名なき影・決着','最初から最後まで立ちはだかった宿敵。三本先取。','star',[T('名なき影','ここで、終わりだ。'),D(5,'boss','名なき影',{bt:'ooda',pal:'boss',magic:'wind',win:3,oogi:'kage'}),T('名なき影','……我が名は、ソウマ。','あの方の……最初の弟子だった……。','あの方を……頼む……。')],DS(3),30);
+ Q('8-3','闇の回廊','剣王の怒りから生まれた亡霊たち。','star',[N('回廊に、千年分の怒りが渦巻いている。'),D(5,'specter','怒りの亡霊',{bt:'ooda',magic:'thunder',oogi:'ghost'})],DS(3),28);
+ Q('8-4','剣王ハヤトア・キバ','千年の怒りを抱いた、かつての英雄。三本先取。','star',[T('ハヤトア・キバ','よく来た。静けさの子よ。','千年、怒りを抱いて眠った。世界は、何も変わらぬ。','お前の怒りを見せよ。'),D(5,'king','剣王ハヤトア・キバ',{bt:'ooda',pal:'boss',magic:'thunder',win:3,oogi:5}),T('ハヤトア・キバ','……見事だ。','さあ、とどめを刺せ。その怒りのままに。')],DS(3),35);
+ Q('8-5','終章','あなたの戦い方が、結末を決める。','star',null,[['クリア',S=>1],['見切り 3回',S=>S.just>=3],['一本も取られない',S=>G.p[1].score===0]],50,{branch:{
+  light:[T('コハク','だめ……！　怒りで斬ったら、あんたも……！'),N('あなたは剣を下ろし、静かに念を澄ませた。','剣王の体から、千年分の怒りが「牙の影」となって抜け出す。'),D(5,'self','牙の影',{bt:'ooda',magic:'thunder',win:3,oogi:5}),T('ハヤトア','……ありがとう。千年ぶりに、静かだ。','私の剣を、君に。'),T('コハク','帰ろう。師匠のところへ。'),N('――光の章　完')],
+  dark:[N('怒りのままに、剣を振り上げた。'),T('師匠の幻','……そこまでだ、弟子よ。','怒りのままに斬れば、お前が次のキバになる。','最後の稽古をつけてやろう。'),D(5,'phantom','師匠の幻',{bt:'uchi',magic:'ward',win:3,oogi:4}),T('師匠の幻','……それでよい。怒りを、手放せ。','念は、静けさの中に……。'),N('師匠の幻は、笑って消えた。','――闇の章　完')]}});
+}
+const CHN={1:'1章 竹林の庵',2:'2章 山寺',3:'3章 雪山',4:'4章 城塞都市',5:'5章 闘技場',6:'6章 砂漠の遺跡',7:'7章 封印の海',8:'8章 闇の城',9:'試練の塔'};
 function qrec(){const P=prof();return P.q||(P.q={});}
 function qOpen(i){return i===0||!!qrec()[QUESTS[i-1].id];}
 function nextQuest(){const r=qrec();const i=QUESTS.findIndex((q,k)=>qOpen(k)&&!r[q.id]);return i<0?QUESTS.length-1:i;}
@@ -1765,11 +1857,11 @@ let qSel=0,qCh=1;
 function openQuest(){hideAll();$('quest').hidden=false;qSel=nextQuest();qCh=QUESTS[qSel].ch;renderQuest();}
 function renderQuest(){const r=qrec();$('qGem').textContent=inv.gems||0;
  $('qCh').innerHTML=Object.entries(CHN).map(([k,n])=>`<button data-ch="${k}" class="${qCh==k?'on':''}">${n.replace(' ','<br>')}</button>`).join('');
- $('qList').innerHTML=QUESTS.map((q,i)=>q.ch!=qCh?'':`<button class="qrow ${qSel===i?'on':''} ${qOpen(i)?'':'lock'} ${qOpen(i)&&!r[q.id]?'new':''}" data-i="${i}"><span class="no">${q.id}</span><span><b>${q.name}</b><small>${{'1-1':'修行','1-2':'修行','1-3':'討伐','1-4':'ボス'}[q.id]||'決闘'}</small></span><span class="sts">${'★'.repeat(r[q.id]||0)}<i>${'★'.repeat(3-(r[q.id]||0))}</i></span></button>`).join('');
+ $('qList').innerHTML=QUESTS.map((q,i)=>q.ch!=qCh?'':`<button class="qrow ${qSel===i?'on':''} ${qOpen(i)?'':'lock'} ${qOpen(i)&&!r[q.id]?'new':''}" data-i="${i}"><span class="no">${q.id}</span><span><b>${q.name}</b><small>${q.steps?{'1-1':'修行','1-2':'修行','1-3':'討伐','1-5':'ボス'}[q.id]:q.branch?'終章':q.L&&q.L.some(x=>x.k==='walk')?'討伐':q.L&&q.L.some(x=>x.k==='duel'&&(x.win||2)>=3)?'ボス':'決闘'}</small></span><span class="sts">${'★'.repeat(r[q.id]||0)}<i>${'★'.repeat(3-(r[q.id]||0))}</i></span></button>`).join('');
  if(qCh==9){const best=prof().tower||0;$('qList').innerHTML=[0,1,2,3,4].map(f=>`<div class="qrow ${f<best?'':'lock'}" style="pointer-events:none"><span class="no">${f+1}階</span><span><b>${LOOK[['apprentice','ronin','merc','assassin','saint'][f]].name}</b><small>${LV[f].name}・2本先取</small></span><span class="sts">${f<best?'★':''}</span></div>`).join('');
   $('qDet').innerHTML=`<h3>試練の塔</h3><div class="qd">5人を続けて倒せ。命は3つ、斬られるたびに1つ減る。<br>1人倒すごとに「祝福」を3つから1つ選び、その場で強くなる。毎回ちがう剣ができあがる。</div><div class="qr"><span class="gem"><i></i>1階ごと 3</span><span class="gem"><i></i>制覇 +20</span><span>最高 ${best}階</span></div><button class="primary" id="qRun">挑む</button>`;return;}
- const q=QUESTS[qSel],got=r[q.id]||0,open=qOpen(qSel);
- $('qDet').innerHTML=`<h3>${q.id}　${q.name}</h3><div class="qd">${q.d}</div><div class="qs">${q.stars.map((st,k)=>`<div><span class="${k<got?'ok':''}">${k<got?'★':'☆'}</span>${st[0]}</div>`).join('')}</div>
+ const q=QUESTS[qSel],got=r[q.id]||0,open=qOpen(qSel),K=kokoro(),kf=(K.sei+1)/(K.sei+K.ika+2);
+ $('qDet').innerHTML=`<div class="kk"><span>静</span><i><u style="width:${kf*100}%"></u></i><span>怒</span></div><h3>${q.id}　${q.name}</h3><div class="qd">${q.d}</div><div class="qs">${q.stars.map((st,k)=>`<div><span class="${k<got?'ok':''}">${k<got?'★':'☆'}</span>${st[0]}</div>`).join('')}</div>
   <div class="qr"><span class="gem"><i></i>初回 ${q.gem}</span><span class="gem"><i></i>★1つごと 2</span><span>部品</span></div>
   <button class="primary" id="qGo" ${open?'':'disabled'}>${open?'出撃':'前のクエストをクリア'}</button>`;}
 $('qCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qCh=+b.dataset.ch;const i=QUESTS.findIndex(q=>q.ch===qCh);if(i>=0)qSel=i;renderQuest();});
@@ -1777,6 +1869,7 @@ $('qList').addEventListener('click',e=>{const b=e.target.closest('.qrow');if(!b)
 $('qDet').addEventListener('click',e=>{if(e.target.closest('#qGo'))startQuest(qSel);if(e.target.closest('#qRun'))startRun();});
 $('qBack').addEventListener('click',()=>goHome());
 function startQuest(i){const q=QUESTS[i];$('quest').hidden=true;
+ if(q.L||q.branch){const K=kokoro(),L=q.branch?(K.ika>K.sei?q.branch.dark:q.branch.light):q.L;ST={i:-1,L:[{k:'scene',scene:'none'},...L,{k:'end'}],loot:[],q};baseG('none');TH=q.bg||'ruins';ST.bg=TH;G.quest=q;nextStep();if(q.bg)TH=q.bg;return;}
  if(q.cpu!=null){cfg.lvl=q.cpu;cfg.mode='match';const keep=cfg.bg;if(q.bg)cfg.bg=q.bg;showVS(()=>{start();G.quest=q;G.foeName=q.foe;cfg.bg=keep;},q.foe);return;}
  ST={i:q.steps[0]-1,end:q.steps[1],loot:[],q};baseG(q.pre||(CH1[q.steps[0]].k==='scene'?'none':'master'));G.quest=q;nextStep();}
 // ---------- 試練の塔: roguelite run. Blessings stack on your blade for the whole run.
@@ -1802,7 +1895,9 @@ function runEnd(win){G.paused=true;const P=prof();
   o.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const k=bt.dataset.k;if(k==='life')RUN.lives++;else RUN.bl.push(k);o.remove();SFX.ui();runFight();});return;}
  const gems=RUN.floor*3;inv.gems=(inv.gems||0)+gems;saveInv();
  showResult({ban:'力尽きた',cls:'lose',sub:`試練の塔 ${RUN.floor}階まで突破`,stars:null,gems,stats:[['突破',RUN.floor+'階'],['祝福',RUN.bl.length]],xp:30+RUN.floor*30,drops:dropLoot(Math.max(1,RUN.floor),RUN.floor),again:startRun,againT:'もう一度挑む'});}
+function kokoro(){const P=prof();return P.ko||(P.ko={sei:0,ika:0});}
 function questClear(win){const q=G.quest||ST&&ST.q;if(!q)return false;G.paused=true;
+ {const K=kokoro(),S=G.stats;K.sei+=(S.just||0)*2+(S.block||0)+(S.mikiri||0)*3;K.ika+=(S.magic||0)*3+(S.whiff||0)+(S.rage||0)*3+(S.beat||0)*.5;}
  const r=qrec(),before=r[q.id]||0,S=G.stats;let n=0;if(win)q.stars.forEach((st,k)=>{try{if(n===k&&st[1](S))n=k+1;}catch(e){}});
  // stars count in order: ★1 clear, ★2 and ★3 only if the earlier ones are met
  const first=win&&!before,newStars=Math.max(0,n-before),gems=(first?q.gem:win?1:0)+newStars*2;
@@ -1821,11 +1916,11 @@ function baseG(scene){
   stats:{max:0,block:0,just:0,beat:0,hit:0,taken:0,bindw:0,bindl:0,inashi:0},wx:0};
  G.bolts=[];G.proj=[];G.p[0].magic=inv.magic||'thunder';G.p[1].magic=scene==='boss'?'wind':null;
  const E=G.p[1];E.pal=PAL[scene==='boss'?'boss':'master'];E.passive=true;E.gone=scene==='none';
- G.foeName=scene==='boss'?'影の剣士':'師匠';G.scene=scene;pops.length=0;window.__G=G;
+ G.foeName=scene==='boss'?'名なき影':'師匠';G.scene=scene;pops.length=0;window.__G=G;
 }
 function startStory(){startQuest(0);}
 function nextStep(){
- ST.i++;if(ST.end!=null&&ST.i>ST.end){G.phase='over';questClear(true);return;}const S=CH1[ST.i];if(!S)return;const E=()=>G.p[1];
+ ST.i++;if(ST.end!=null&&ST.i>ST.end){G.phase='over';questClear(true);return;}const S=(ST.L||CH1)[ST.i];if(!S)return;const E=()=>G.p[1];
  G.talk=null;G.hint='';G.kind=S.k;G.done=0;input.rebase=true;
  if(S.k==='scene'){baseG(S.scene);return nextStep();}
  if(S.k==='talk'){G.talk={who:S.who,lines:S.lines,k:0};G.kind=G.kind;return;}
@@ -1835,12 +1930,16 @@ function nextStep(){
  if(S.k==='spar'){const e=E();e.passive=false;G.mode=S.mode;G.lvl=0;G.p[0].nen=100;for(const k in G.stats)G.stats[k]=0;resetRound();G.phase='live';G.pt=0;}
  if(S.k==='walk'){baseG('none');G.kind='walk';G.hint=S.hints[0];G.W={S,wave:0,st:'walk',tw:1.5,hp:5,en:[],q:[],qt:0,combo:0,ct:0,kills:0,hurt:0};G.p[1].sw.cx=900;G.p[1].sw.cy=FLOOR-100;}
  if(S.k==='boss'){const e=E();e.passive=false;G.mode='match';G.lvl=2;G.L=BOSS1;for(const k in G.stats)G.stats[k]=0;for(const p of G.p){p.score=0;p.gauge=0;}G.round=1;resetRound();pop('一本目',200,200,'#fff',1);}
- if(S.k==='end'){G.phase='over';finishStory();}
+ if(S.k==='duel'){const old=G.p[1],e=mkSide(1,S.bt||FOEWEP[Math.min(S.lvl,5)]);e.look=S.look;e.pal=S.pal?PAL[S.pal]:null;e.magic=S.magic===undefined?CPU_MAGIC[Math.min(S.lvl,5)]:S.magic;G.p[1]=e;
+  if(S.bg)TH=S.bg;G.kind='duel';G.mode='match';G.lvl=Math.min(S.lvl,5);G.L=LV[G.lvl];G.win=S.win||2;G.foeName=S.foe;G.introDone=false;G.oogiK=S.oogi;
+  for(const k in G.stats)G.stats[k]=0;for(const p of G.p){p.score=0;p.gauge=0;}G.round=1;G.rt=0;resetRound();pop('一本目',200,200,'#fff',1);}
+ if(S.k==='end'){G.phase='over';if(ST.L){questClear(true);}else finishStory();}
 }
 function advanceTalk(){const t=G.talk;t.k++;snd(700,.05,.05);if(t.k>=t.lines.length){G.talk=null;nextStep();}}
 function storyOver(win){
+ if(!win&&G.kind==='duel'){G.phase='over';questClear(false);return;}
  if(win){pop('勝ち',200,200,'#ffe27a',1);G.phase='live';G.p[1].passive=true;G.mode='guard';nextStep();}
- else{G.phase='live';G.talk={who:'影の剣士',lines:['その程度か。……もう一度来い。'],k:0};ST.i--;}
+ else{G.phase='live';G.talk={who:'名なき影',lines:['その程度か。……もう一度来い。'],k:0};ST.i--;}
 }
 function finishStory(){
  const got=dropLoot(3,3);ST.loot.push(...got);
@@ -1851,11 +1950,11 @@ function finishStory(){
 }
 // returns true when the story handled this frame on its own (talk, solo drills, the walk)
 function storyStep(dt){
- const S=CH1[ST.i];
+ const S=(ST.L||CH1)[ST.i];
  if(G.talk){G.t+=dt;return true;}
  if(G.kind==='spar'){if(G.done>0){G.done-=dt;if(G.done<=0)nextStep();return true;}
   if(S.goal(G.stats)&&G.phase==='live'&&!G.bind){G.done=.9;pop('よし',200,200,'#ffe27a',1);G.p[1].passive=true;G.p[1].sw.guard=false;}return false;}
- if(G.kind==='boss')return false;
+ if(G.kind==='boss'||G.kind==='duel')return false;
  G.t+=dt;const P=G.p[0],s=P.sw;
  P.hitT=Math.max(0,P.hitT-dt);P.hurtT=Math.max(0,(P.hurtT||0)-dt);
  playerGuard(dt);chargeStep(P,dt);if(G.kind==='walk'){magicStep(dt);if(G.W.slowT>0)G.W.slowT-=dt;}
@@ -1943,7 +2042,7 @@ function drawStoryMid(t){
 function wrapText(txt,max){const out=[];let line='';for(const ch of txt){if(c.measureText(line+ch).width>max){out.push(line);line=ch;}else line+=ch;}if(line)out.push(line);return out;}
 function drawStoryHUD(t){
  if(G.talk){storyPad(t);return true;}
- if(G.kind==='boss'||G.kind==='spar')return false;
+ if(G.kind==='boss'||G.kind==='spar'||G.kind==='duel')return false;
  const P=G.p[0];c.textAlign='left';c.font='700 14px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.fillStyle='rgba(255,255,255,.9)';c.fillText((USER||'あなた')+'　'+P.sw.b.name,16,26);
  if(!G.p[1].gone){c.textAlign='right';c.fillText(G.foeName,W-16,26);}
  if(G.kind==='walk'){const Wk=G.W;for(let i=0;i<5;i++){c.fillStyle=i<Wk.hp?'#ff8a7a':'rgba(255,255,255,.18)';c.beginPath();c.arc(22+i*16,44,5,0,7);c.fill();}
@@ -1983,8 +2082,11 @@ function drawNenRing(e,t){if(e.gone||G.phase==='over')return;e.nenShow=e.nen<99.
 function drawPops(){for(const p of pops){const a=1-p.t;c.globalAlpha=Math.max(0,a);c.fillStyle=p.col;c.font=`900 ${p.big===1?30:p.big===2?14:20}px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif`;c.textAlign='center';const [x,y]=p.scr?[p.x,p.y]:toScr(p.x,p.y),yy=y-p.t*20,sc=p.big===1?1+Math.max(0,.25-p.t)*1.6:1;c.save();c.translate(x,yy);c.scale(sc,sc);c.lineJoin='round';c.strokeStyle='#1a1033';c.lineWidth=p.big===1?7:4;c.strokeText(p.txt,0,0);c.fillText(p.txt,0,0);c.restore();}c.globalAlpha=1;}
 function storyPad(t){
  if(G.talk){const tk=G.talk,T0=H-118;c.fillStyle='rgba(10,8,6,.82)';c.fillRect(12,T0,W-24,106);c.strokeStyle='#d9a640';c.lineWidth=1.5;c.strokeRect(12,T0,W-24,106);
-  c.textAlign='left';c.fillStyle=tk.who==='影の剣士'?'#d9b8ff':'#ffd98a';c.font='900 16px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.fillText(tk.who,28,T0+24);
-  c.fillStyle='#f2eee8';c.font='500 17px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';wrapText(tk.lines[tk.k],W-60).forEach((l,i)=>c.fillText(l,28,T0+52+i*24));
+  const lk=WHO[tk.who],px=lk?118:28;
+  if(lk){c.save();c.beginPath();c.rect(14,T0+2,96,102);c.clip();const g=c.createRadialGradient(62,T0+60,6,62,T0+60,70);g.addColorStop(0,'rgba(255,230,170,.35)');g.addColorStop(1,'rgba(255,230,170,0)');c.fillStyle=g;c.fillRect(14,T0,96,106);
+   fighter({side:1,bx:58,by:T0+190,dir:1,sc:2.3,passive:true,look:lk,sw:{fast:false,st:'idle'}},t);c.restore();c.strokeStyle='#d9a640';c.beginPath();c.moveTo(110,T0);c.lineTo(110,T0+106);c.stroke();}
+  c.textAlign='left';c.fillStyle=/影|王|幻/.test(tk.who)?'#d9b8ff':'#ffd98a';c.font='900 16px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.fillText(tk.who||'',px,T0+24);
+  c.fillStyle=tk.who?'#f2eee8':'#e8dcc0';c.font=(tk.who?'500':'italic 500')+' 17px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';wrapText(tk.lines[tk.k],W-px-30).forEach((l,i)=>c.fillText(l,px,T0+(tk.who?52:40)+i*24));
   c.textAlign='right';c.fillStyle='#b9b2a8';c.font='500 12px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.globalAlpha=.6+.4*Math.sin(t*4);c.fillText('タップで次へ ▼',W-26,H-20);c.globalAlpha=1;return;}
  c.textAlign='center';c.fillStyle='#ffd98a';c.font='900 16px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';if(G.hint){c.save();c.shadowColor='#000';c.shadowBlur=6;c.fillText(G.hint,W/2,H-30);c.restore();}
  if(input.down){const ox=input.sx,oy=input.sy;let dx=input.x-ox,dy=input.y-oy;const l=Math.hypot(dx,dy),m=Math.min(l,60);if(l>0){dx*=m/l;dy*=m/l;}
@@ -2012,7 +2114,7 @@ function step(dt){
  }
 }
 function showEnd(){
- if(G.story){storyOver(G.p[0].score>=3);return;}
+ if(G.story){storyOver(G.p[0].score>=(G.win||3));return;}
  if(G.run){runEnd(G.p[0].score>=G.win&&G.run.lives>0);return;}
  if(G.quest){const win=G.p[0].score>=3,P=prof();const rr=P.rec[G.lvl]||(P.rec[G.lvl]=[0,0]);rr[win?0:1]++;questClear(win);return;}
  const win=G.p[0].score>=3,S=G.stats,P=prof();P.games=(P.games||0)+1;P.best=Math.max(P.best||0,S.max||0);
@@ -2023,7 +2125,7 @@ function showEnd(){
  if(win)SFX.clang(1);
  showResult({ban:win?'勝利':'敗北',cls:win?'win':'lose',sub:`${G.p[0].score} － ${G.p[1].score}　${['練習','初級','中級','上級','達人'][G.lvl]}`,
   stats:[['一本',S.hit],['ジャスト受け',S.just],['受け',S.block],['弾き飛ばし',S.beat],['最速の振り',S.max],['魔法',G.log.filter(x=>x[0]==='magic'&&x[1]===0).length]],
-  xp:win?60+G.lvl*40:20+G.lvl*10,drops:got,...(win&&G.lvl>=1&&G.lvl<LV.length-1?{again:()=>{cfg.lvl=G.lvl+1;saveUser();start();},againT:'次は'+LV[G.lvl+1].name+'へ'}:{again:start})});
+  xp:win?60+G.lvl*40:20+G.lvl*10,drops:got,...(win&&G.lvl>=1&&G.lvl<4?{again:()=>{cfg.lvl=G.lvl+1;saveUser();start();},againT:'次は'+LV[G.lvl+1].name+'へ'}:{again:start})});
 }
 function draw(t){
  const w=WD.fa;
@@ -2036,9 +2138,9 @@ function draw(t){
   if(G.story)drawStoryBack(t);
   if(G.intro&&G.phase==='ready'){const u=INTRO_T-G.pt;c.globalAlpha=u<I_GO?1:Math.max(0,1-(u-I_GO)/.4);for(const e of G.p)if(!e.gone&&G.kind!=='walk'){drawScabbard(e);if(behindBody(e)){c.save();sword(e,t);c.restore();}}c.globalAlpha=1;}
   for(const e of G.p)fighter(e,t);
-  if(!G.story||G.kind==='spar'||G.kind==='boss'||G.kind==='walk')for(const e of G.p)drawNenRing(e,t);
+  if(!G.story||G.kind==='spar'||G.kind==='boss'||G.kind==='walk'||G.kind==='duel')for(const e of G.p)drawNenRing(e,t);
   if(G.story)drawStoryMid(t);
-  const P=G.p[0];c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.setLineDash([4,6]);c.beginPath();c.arc(P.hx,P.hy,reachOf(P)+P.sw.b.len*.5,-1.5,.3);if(!G.story||G.kind==='spar'||G.kind==='boss')c.stroke();c.setLineDash([]);
+  const P=G.p[0];c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.setLineDash([4,6]);c.beginPath();c.arc(P.hx,P.hy,reachOf(P)+P.sw.b.len*.5,-1.5,.3);if(!G.story||G.kind==='spar'||G.kind==='boss'||G.kind==='duel')c.stroke();c.setLineDash([]);
   if(input.down&&P.sw.st!=='fly'){c.strokeStyle='rgba(159,247,234,.35)';c.lineWidth=1.5;c.beginPath();c.arc(P.sw.fx,P.sw.fy,7,0,7);c.stroke();
    const sw=P.sw,home=Math.hypot(sw.cx-P.hx,sw.cy-P.hy)<HOMER;if(home&&!sw.charge&&P.gauge<100&&input.still>.12&&input.still<.5&&G.phase==='live'&&!(sw.unc>0)){c.strokeStyle='#ffd98a';c.lineWidth=2.5;c.beginPath();c.arc(sw.cx,sw.cy,16,-Math.PI/2,-Math.PI/2+(input.still-.12)/.38*Math.PI*2);c.stroke();}}
   for(const w of G.waves||[]){w.t+=1/60;const k=w.t/.6;if(k>=0&&k<1){c.strokeStyle=w.col;c.globalAlpha=(1-k)*.8;c.lineWidth=3*(1-k)+.5;c.beginPath();c.arc(w.x,w.y,10+k*120,0,7);c.stroke();c.globalAlpha=1;}}
