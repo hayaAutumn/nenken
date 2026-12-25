@@ -498,6 +498,14 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .howb{font:inherit;font-size:10px!important;min-height:0!important;height:20px;padding:0 8px!important;margin-left:6px;border-radius:99px!important;border:2px solid var(--ink)!important;background:#fff!important;color:var(--ink)!important;-webkit-text-stroke:0!important;vertical-align:middle}
 #forge .anvil{min-height:120px!important;flex:1.4!important}#forge .anvil canvas{width:100%;height:auto;max-height:100%}
 #forge #fList{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;grid-auto-rows:78px!important}#forge #fList .tile{height:74px!important}#forge #fList .tile img{width:92%;height:auto}
+#forge .fhd{flex-wrap:wrap;align-items:center;gap:4px}#forge .fhd small{font-size:11px;opacity:.85}
+#forge .fsrt button,#forge .fflt button{min-height:0!important;height:22px!important;line-height:16px!important;padding:1px 9px!important;font-size:11px!important;box-shadow:none!important;width:auto!important;margin:0!important}#forge .fflt{gap:4px!important}#forge .fflt button{height:20px!important;font-size:10.5px!important}
+.fsrt{display:flex;gap:4px}.fsrt button{font:inherit;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff4d8;color:#3a2a14;-webkit-text-stroke:0}
+.fflt{flex-basis:100%;display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding-bottom:2px}.fflt::-webkit-scrollbar{display:none}
+.fflt button{flex:none;font:inherit;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;border:2px solid var(--ink);background:#3a3550;color:#fff;-webkit-text-stroke:0}.fflt button.on{background:#ffd24a;color:#3a2a14}
+.tile .fv{position:absolute;right:3px;top:2px;color:#ffd24a;font-size:15px;-webkit-text-stroke:1px #3a2a14}
+.favb{margin-left:6px;font:inherit;font-size:16px;line-height:1;padding:2px 7px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:#b59a5a;-webkit-text-stroke:0;vertical-align:middle}.favb.on{background:#ffd24a;color:#3a2a14}
+.newg button.on{outline:3px solid #ffd24a}
 </style>
 </head>
 <body>
@@ -692,7 +700,7 @@ const cv=document.getElementById('cv');let c=cv.getContext('2d');c.scale(2,2);
 // three weapons, each strong at one thing and weak at another; none is better overall
 // m: weight (slower to move, wins clashes)  hitK: speed needed for a point  gK: 念 cost of holding a guard  jw: 見切り window
 const BL={uchi:{name:'ロングソード',sub:'見切りが広く返し斬りが鋭い・万能',tech:'返し斬り',len:94,m:1,sp:'',jw:.3,hitK:1,gK:1},
- ooda:{name:'大剣',sub:'頭上で溜めて砕く・空振りの隙が大きい',tech:'溜め斬り',len:122,m:1.6,sp:'',jw:.13,hitK:.86,gK:1.25},
+ ooda:{name:'大剣',sub:'止めて溜めて砕く・空振りの隙が大きい',tech:'溜め斬り',len:122,m:1.6,sp:'',jw:.13,hitK:.86,gK:1.25},
  kod:{name:'短剣',sub:'受けた直後に二の太刀・当たり負けする',tech:'二の太刀',len:66,m:.6,sp:'',jw:.16,hitK:.94,gK:.75},
  katana:{name:'刀',sub:'腰で納刀し抜き打つ・受けが弱い',tech:'納刀・居合',len:100,m:.9,sp:'',jw:.14,hitK:.95,gK:1.35},
  rapier:{name:'レイピア',sub:'構えると突きを溜める・剣で受けられない',tech:'溜め突き',len:112,m:.7,sp:'',jw:.2,hitK:1,gK:1.1}};
@@ -912,6 +920,7 @@ function drawPreview(pb){const pc=$('pv').getContext('2d'),Wd=300,Hd=100;pc.setT
  const keep=c;c=pc;try{pc.save();{const kk=Math.min(2.1,232/(b.len+Math.max(18,b.len*.22)+14));pc.translate(Wd/2,ay-12);pc.scale(kk,kk);pc.translate(Math.max(18,b.len*.22)*.5-4,0);}pc.translate(-Wd/2,-(ay-12));sword({side:0,sw:s},0);pc.restore();}finally{c=keep;}}
 function statRows(b){const q=(k)=>[(FX(b,k,1)||0)+40,80,v=>{v=Math.round(v-40);return (v>0?'+':'')+v+'%';}];return [['長さ',b.len,140,v=>v],['重さ',b.m,2,v=>v],['見切り',b.jw,.5,v=>v.toFixed(2)+'秒'],['振り',...q('swing')],['弾く力',...q('knock')],['構えの持ち',...q('guardCost')]];}
 function previewBlade(){if(fSel==null||fTab==='magic')return null;const keep=inv.eq[fTab];inv.eq[fTab]=fSel;try{return buildBlade();}finally{inv.eq[fTab]=keep;}}
+const FSN={str:'強さ順',new:'入手順',type:'種類順',tr:'性格順'};
 function renderForge(){
  const cur=buildBlade(),pb=previewBlade(),R1=statRows(cur),R2=pb?statRows(pb):null;
  $('fStats').innerHTML=R1.map((r,k)=>{const v=r[1],v2=R2?R2[k][1]:v,d=v2-v,f=Math.min(1,v/r[2]),f2=Math.min(1,v2/r[2]);
@@ -925,18 +934,22 @@ function renderForge(){
   $('fHd').innerHTML=`<span>魔法</span><span>${Object.keys(MAGIC).length}種</span>`;
   $('fList').innerHTML=Object.entries(MAGIC).map(([k,m])=>`<button class="tile ${sel===k?'sel':''}" data-mg="${k}" style="--rc:#c08bff"><span class="gl">${MGL[k]||'魔'}</span>${inv.magic===k?'<span class="eq">E</span>':''}</button>`).join('');
   const m=MAGIC[sel];$('fDet').innerHTML=`<b style="color:#d9b8ff">${m.name}</b><div class="st">${m.sub}</div><div class="af">魔力が満ちたら、2回タップで放つ</div><button class="primary" id="fEq" ${inv.magic===sel?'disabled':''}>${inv.magic===sel?'装備中':'装備する'}</button>`;return;}
- const eq=partOf(fTab),list=inv.items.filter(p=>p.kind===fTab).sort((a,b)=>(b.id===eq.id)-(a.id===eq.id)||b.rar-a.rar||b.id-a.id);
+ const eq=partOf(fTab),FS=inv.fsort||(inv.fsort={k:'str',d:1,f:'all'}),BTO=Object.keys(BL),TRO=Object.keys(TR);
+ const all=inv.items.filter(p=>p.kind===fTab),flt=fTab==='ha'&&FS.f!=='all'?all.filter(p=>p.bt===FS.f||p.id===eq.id):all;
+ const key={str:p=>p.rar*1e3+(p.lv||0),new:p=>p.id,type:p=>fTab==='ha'?-BTO.indexOf(p.bt)*100+p.rar:-TRO.indexOf(p.tr||'none')*100+p.rar,tr:p=>-TRO.indexOf(p.tr||'none')*100+p.rar}[FS.k]||(p=>p.rar);
+ const list=flt.sort((a,b)=>(b.id===eq.id)-(a.id===eq.id)||(!!b.fav)-(!!a.fav)||FS.d*(key(b)-key(a))||b.id-a.id);
  if(fSel==null||!list.some(p=>p.id===fSel))fSel=eq.id;
- $('fHd').innerHTML=`<span>${KIND[fTab]}</span><span>${list.length}個</span>`;
+ $('fHd').innerHTML=`<span>${KIND[fTab]} <small>${list.length}${flt.length<all.length?'/'+all.length:''}個</small></span><span class="fsrt"><button id="fSortK">${FSN[FS.k]}</button><button id="fSortD" aria-label="昇順・降順">${FS.d>0?'▼':'▲'}</button></span>`+
+  (fTab==='ha'?`<div class="fflt">${[['all','すべて'],...BTO.map(k=>[k,BL[k].name])].map(([k,n])=>`<button data-flt="${k}" class="${FS.f===k?'on':''}">${n}</button>`).join('')}</div>`:'');
  $('fList').innerHTML=list.map(p=>{const col=RAR[p.rar].col;
-  return `<button class="tile ${p.id===fSel?'sel':''}" data-id="${p.id}" style="--rc:${col}" aria-label="${partName(p)}"><img src="${partThumb(p)}" alt=""><span class="rk">${trOf(p).n}</span>${p.id===eq.id?'<span class="eq">E</span>':''}</button>`;}).join('');
+  return `<button class="tile ${p.id===fSel?'sel':''}" data-id="${p.id}" style="--rc:${col}" aria-label="${partName(p)}"><img src="${partThumb(p)}" alt=""><span class="rk">${trOf(p).n}</span>${p.id===eq.id?'<span class="eq">E</span>':p.fav?'<span class="fv">★</span>':''}</button>`;}).join('');
  const p=list.find(q=>q.id===fSel)||eq,on=p.id===eq.id;
  const T=trOf(p),gem=inv.gems||0;
- $('fDet').innerHTML=`<b class="fnm" style="color:${RAR[p.rar].col}">${partName(p)}</b>`+
+ $('fDet').innerHTML=`<b class="fnm" style="color:${RAR[p.rar].col}">${partName(p)}<button class="favb ${p.fav?'on':''}" id="fFav" aria-label="お気に入り">${p.fav?'★':'☆'}</button></b>`+
   (p.kind==='ha'?`<div class="ftech"><em>技「${BL[p.bt].tech}」<button class="howb" data-how="${p.bt}">使い方</button></em>${BL[p.bt].sub}<small>練度 ${(inv.mast&&inv.mast[p.bt])||0}</small></div>`:'')+
   `<div class="ftr"><span class="trc on">${T.n}</span><span>${T.d}</span></div>`+
   `<div class="fsub">性格を打ち直す（念晶 ${RECOST}）</div><div class="trs">${Object.entries(TR).filter(([k])=>k!==p.tr).map(([k,t])=>`<button class="trc" data-tr="${k}">${t.n}</button>`).join('')}</div>`+
-  `<div class="fbtns"><button class="primary" id="fEq" ${on?'disabled':''}>${on?'装備中':'装備する'}</button><button class="blue" id="fMelt" ${on?'disabled':''}>溶かす <small>+${meltOf(p)}</small></button></div>`;
+  `<div class="fbtns"><button class="primary" id="fEq" ${on?'disabled':''}>${on?'装備中':'装備する'}</button><button class="blue" id="fMelt" ${on||p.fav?'disabled':''}>${p.fav?'★保護中':'溶かす <small>+'+meltOf(p)+'</small>'}</button></div>`;
  $('fNew').innerHTML=`<button class="blue" id="fNewB">＋ 新しく打つ<small>念晶 ${NEWCOST}</small></button>`;}
 const RECOST=8,NEWCOST=6,meltOf=p=>2+p.rar*2;
 function forgeHit(){try{SFX.clang(1.2);}catch(err){snd(1200,.12,.1);}const a=document.querySelector('.anvil');a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash');}
@@ -949,14 +962,20 @@ function newPart(b){if((inv.gems||0)<NEWCOST){toast('念晶が足りません。
  confirmBox(nm+'を打つ？',(BL[k]?`<div id="cfSw"></div>技「${BL[k].tech}」${BL[k].sub}<br>`:'')+`念晶 <span class="gem">${NEWCOST}</span> を使います（いま ${inv.gems||0}）`,()=>{if((inv.gems||0)<NEWCOST)return;
   inv.gems-=NEWCOST;const pt=BL[k]?makePart('ha',0,k,'none'):makePart(k,0,null,'none');inv.items.push(pt);fSel=pt.id;saveInv();renderForge();forgeHit();toast(partName(pt)+'を打った');},'打つ');
  if(BL[k])$('cfSw').appendChild(swordCanvas(k));}
+$('fHd').addEventListener('click',e=>{const FS=inv.fsort;if(!FS)return;
+ if(e.target.closest('#fSortD')){FS.d=-FS.d;saveInv();renderForge();return;}
+ const fb=e.target.closest('[data-flt]');if(fb){FS.f=fb.dataset.flt;saveInv();renderForge();return;}
+ if(e.target.closest('#fSortK')){confirmBox('並び替え',`<div class="newg">${Object.entries(FSN).map(([k,n])=>`<button data-sk="${k}" class="${FS.k===k?'on':''}">${n}<small>${{str:'レアな部品が上',new:'新しく打った・拾った順',type:fTab==='ha'?'武器の種類ごと':'性格ごと',tr:'性格ごと'}[k]}</small></button>`).join('')}</div><small>装備中と★は いつも上に出ます</small>`,()=>{},'閉じる');$('cfNo').hidden=true;
+  document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{FS.k=b.dataset.sk;saveInv();renderForge();$('cfOk').click();});}});
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=b.dataset.k;fSel=null;renderForge();});
 $('fList').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;fSel=b.dataset.mg||+b.dataset.id;renderForge();SFX.ui&&SFX.ui();});
-$('fDet').addEventListener('click',e=>{const hw=e.target.closest('[data-how]');if(hw){showTech(hw.dataset.how);return;}const tb=e.target.closest('.trc');
+$('fDet').addEventListener('click',e=>{const hw=e.target.closest('[data-how]');if(hw){showTech(hw.dataset.how);return;}
+ if(e.target.closest('#fFav')){const p=inv.items.find(q=>q.id===fSel);if(p){p.fav=!p.fav;saveInv();renderForge();toast(p.fav?'★ お気に入りにした（溶かせなくなります）':'お気に入りを外した');}return;}const tb=e.target.closest('.trc');
  if(tb){const p=inv.items.find(q=>q.id===fSel);if(!p||p.tr===tb.dataset.tr)return;const t=TR[tb.dataset.tr];
   const cur=trOf(p),k2=tb.dataset.tr;
   confirmBox(`「${t.n}」に打ち直す？`,`${partName(p)}<br>いま「${cur.n}」${cur.d}<br>→ <b style="color:#ffe27a">「${t.n}」${t.d}</b><br>念晶 <span class="gem">${RECOST}</span> を使います（いま ${inv.gems||0}）`,()=>{
    if((inv.gems||0)<RECOST){toast('念晶が足りません。クエストで手に入ります');return;}inv.gems-=RECOST;p.tr=k2;saveInv();renderForge();refreshMenu();forgeHit();toast(`「${t.n}」に打ち直した`);},'打ち直す');return;}
- if(e.target.closest('#fMelt')){const p=inv.items.find(q=>q.id===fSel);if(!p||Object.values(inv.eq).includes(p.id))return;const m=e.target.closest('#fMelt');
+ if(e.target.closest('#fMelt')){const p=inv.items.find(q=>q.id===fSel);if(!p||p.fav||Object.values(inv.eq).includes(p.id))return;const m=e.target.closest('#fMelt');
   confirmBox(partName(p)+'を溶かす？',`性格「${trOf(p).n}」${trOf(p).d}<br>念晶 <span class="gem">+${meltOf(p)}</span> になります。<br><small>溶かした部品は戻りません</small>`,()=>{
    inv.items=inv.items.filter(q=>q.id!==p.id);inv.gems=(inv.gems||0)+meltOf(p);fSel=null;saveInv();renderForge();forgeHit();toast(`溶かして念晶 +${meltOf(p)}`);},'溶かす');return;}
  if(!e.target.closest('#fEq'))return;if(fTab==='magic')inv.magic=fSel||inv.magic;else{inv.eq[fTab]=fSel;if(fTab==='ha'){const p=inv.items.find(q=>q.id===fSel);if(p)cfg.blade=p.bt;}}saveInv();renderForge();refreshMenu();forgeHit();});
@@ -1395,7 +1414,7 @@ function techMarker(e,t){if(!e||e.gone||e.passive||G.phase!=='live'||G.kind==='w
   if(k>0){c.globalAlpha=1;c.lineWidth=4;c.beginPath();c.arc(x,y,r,-Math.PI/2,-Math.PI/2+k*Math.PI*2);c.stroke();}
   c.globalAlpha=.9;c.fillStyle=col;c.font='900 11px '+UIF;c.textAlign='center';c.fillText(txt,x,y+r+13);if(sub){c.font='700 9px '+UIF;c.fillText(sub,x,y+r+25);}c.restore();};
  if(s.bt==='katana'){if(s.sheath){ring(s.cx,s.cy,30,1,'#ffe27a','納刀中','前へ払うと抜刀');return;}ring(e.bx+e.dir*14,FLOOR-34,52,Math.min(1,(s.iaiK||0)/.35),'#ffe27a','ここで止めて納刀','');}
- else if(s.bt==='ooda'){if(s.tame){ring(s.cx,s.cy,30,1,'#ffb86b','溜め完了','振り下ろすと構え砕き');return;}ring(e.bx+e.dir*30,e.hy-130,40,Math.min(1,(s.tmK||0)/.6),'#ffb86b','頭上で止めて溜め','');}
+ else if(s.bt==='ooda'){if(s.tame){ring(s.cx,s.cy,30,1,'#ffb86b','溜め完了','振り下ろすと構え砕き');return;}if((s.tmK||0)>.08)ring(s.cx,s.cy,34,Math.min(1,(s.tmK||0)/.6),'#ffb86b','止めて溜め','');}
  else if(s.bt==='rapier'){if(s.tame){ring(s.cx,s.cy,28,1,'#9fd8ff','突きの構え','剣の向きにまっすぐ突く');return;}if(s.rguard)ring(s.cx,s.cy,28,Math.min(1,(s.tmK||0)/.25),'#9fd8ff','止めて溜め中','');}
  else if(s.bt==='kod'&&s.niT>0)ring(s.cx,s.cy,28,s.niT/.75,'#9ff7ea','二の太刀','今すぐ振る');
  else if(s.bt==='uchi'&&e.miT>0)ring(s.cx,s.cy,28,e.miT/1.1,'#ffe27a','返し斬り','今なら軽く振っても一本');}
@@ -1690,7 +1709,7 @@ function stepSword(e,dt){
      const o=G.p&&G.p[1-e.side];if(o&&o.sw.fast&&Math.hypot(tip(o.sw)[0]-e.bx,tip(o.sw)[1]-(FLOOR-50))<190){s.ret=.32;if(e.side===0)pop('居合返し',s.cx,s.cy-34,'#ffe27a',2);}
      else if(e.side===0)pop('抜刀',s.cx,s.cy-30,'#ffe27a');snd(2000,.08,.07);}}
    else{s.iaiK=atHip&&spd<120&&!s.fast?(s.iaiK||0)+dt:0;if(s.iaiK>.35){s.sheath=true;s.iaiK=0;if(e.side===0)pop('納刀',s.cx,s.cy-30,'#ffe27a');snd(900,.1,.06);}}}
-  else if(s.bt==='ooda'){const high=s.cy<e.hy-95,spd2=spd;if(!s.tame){s.tmK=high&&spd2<110&&!s.guard?(s.tmK||0)+dt:0;if(s.tmK>.6){s.tame=true;if(e.side===0)pop('溜め',s.cx,s.cy-30,'#ffb86b');snd(220,.25,.08,'sawtooth');}}
+  else if(s.bt==='ooda'){const high=true,spd2=spd;if(!s.tame){s.tmK=high&&spd2<110&&!s.guard?(s.tmK||0)+dt:0;if(s.tmK>.6){s.tame=true;if(e.side===0)pop('溜め',s.cx,s.cy-30,'#ffb86b');snd(220,.25,.08,'sawtooth');}}
    else if(s.fast){s.armed=true;s.armT=.5;s.tame=false;}}
   else if(s.bt==='rapier'){if(s.guard){s.rgT=G.t+.06;s.guard=false;}s.rguard=(s.rgT||0)>G.t;
    if(s.fast){const v=Math.hypot(s.vtx||0,s.vty||0)||1,al=Math.abs(((s.vtx||0)*Math.cos(s.ang)+(s.vty||0)*Math.sin(s.ang))/v);if(al>.8&&!(s.lunge>0)){s.lunge=s.tame?.38:.3;s.tameHit=s.tame;s.tame=false;}}
@@ -2250,7 +2269,7 @@ function baseG(scene){
 }
 function startStory(){startQuest(0);}
 const BTINFO={uchi:['返し斬り','見切りの受付が長い。見切った直後は軽い振りでも一本になる。','初心者向け'],
- ooda:['溜め斬り','頭上で剣を止めて溜めると、次の一撃が構えごと砕く。外すと隙が大きい。','一撃型'],
+ ooda:['溜め斬り','どこでも剣を止めて溜めると、次の一撃が構えごと砕く。外すと隙が大きい。','一撃型'],
  kod:['二の太刀','受けた直後と弾いた直後、二撃目が速く鋭くなる。弾かれやすい。','手数型'],
  katana:['納刀・居合','剣を腰で止めると納刀。払って抜けば抜き打ち。相手の攻撃に合わせて抜けば「居合返し」。納刀中は構えられず、遅れれば斬られる。','上級者向け'],
  rapier:['溜め突き','構えても受けはできない。代わりに突きを溜め、踏み込んで大きく間合いを伸ばす。突きは軽くても一本。横払いは一本になりにくい。','攻め特化']};
