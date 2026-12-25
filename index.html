@@ -494,6 +494,8 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 #forge .fleft{min-width:0}#forge #fStats{font-size:11px}
 .newg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:8px}.newg button{min-height:46px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}.newg small{font-size:10px;opacity:.85}
 .cbtns:has(#cfNo[hidden]){grid-template-columns:1fr}
+.thw{text-align:left}.thw b{display:block;color:#ffe27a;font-size:15px;margin-bottom:4px}.thw ol{margin:0 0 6px;padding-left:1.4em;font-size:13px;line-height:1.6}.thw small{opacity:.85}
+.howb{font:inherit;font-size:10px!important;min-height:0!important;height:20px;padding:0 8px!important;margin-left:6px;border-radius:99px!important;border:2px solid var(--ink)!important;background:#fff!important;color:var(--ink)!important;-webkit-text-stroke:0!important;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -578,6 +580,7 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 <h2>BGM</h2><div class="opts l4" id="o-bgm"></div>
 <h2>いつもの背景</h2><div class="opts l5" id="o-bg2"></div>
 <h2>いつもの足場</h2><div class="opts l2" id="o-stage2"></div>
+<h2>技の目印</h2><div class="opts l2" id="o-th"><button data-v="1">出す</button><button data-v="0">出さない</button></div>
 <h2>振動</h2><div class="opts l2" id="o-vib"><button data-v="1">あり</button><button data-v="0">なし</button></div>
 <button id="setGuide" class="sub">操作ガイドを見る</button>
 <button id="setXf" class="sub">データ引き継ぎ（機種変更）</button>
@@ -615,7 +618,7 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 <h1 style="text-align:center;margin-bottom:12px">一時停止</h1>
 <button id="pRes" class="primary wide">再開する</button>
 <button id="pRetry" class="sub">はじめからやり直す</button>
-<button id="pGuide" class="sub">操作ガイド</button>
+<button id="pTech" class="sub">技の使い方</button><button id="pGuide" class="sub">操作ガイド</button>
 <button id="pSet" class="sub">設定</button>
 <button id="pHome" class="sub danger">あきらめてホームへ</button>
 </div>
@@ -809,6 +812,7 @@ function pauseGame(){if(!G||G.phase==='over'||!$('pause').hidden)return;if(G.net
 function resumeGame(){$('pause').hidden=true;if(G)G.paused=false;input.down=false;}
 pauseBtn.addEventListener('click',pauseGame);
 $('pRes').addEventListener('click',resumeGame);
+$('pTech').addEventListener('click',()=>{if(G&&G.p)showTech(G.p[0].sw.bt);});
 $('pRetry').addEventListener('click',()=>ask('はじめからやり直しますか？','やり直す',()=>{$('pause').hidden=true;start();}));
 $('pGuide').addEventListener('click',()=>{$('guide').hidden=false;guideNext=null;});
 $('pSet').addEventListener('click',()=>{renderOpts();$('pause').hidden=true;$('settings').hidden=false;});
@@ -880,6 +884,7 @@ document.querySelectorAll('.hb,.hn').forEach(b=>b.addEventListener('click',()=>{
 $('hcv').addEventListener('click',()=>{forgeFrom='home';$('home').hidden=true;forge.hidden=false;renderForge();});
 $('setXf').addEventListener('click',()=>{const c=exportCode();confirmBox('データ引き継ぎコード',`新しい端末のタイトル画面で「データ引き継ぎコードで戻す」を選び、このコードを貼りつけてください。パスワードは今と同じです。<textarea id="xfC" rows="4" readonly style="width:100%;font-size:10px">${c}</textarea><small>コードは他の人に見せないでください</small>`,()=>{},'閉じる');
  const ta=$('xfC');ta.addEventListener('focus',()=>ta.select());$('cfOk').textContent='コピーして閉じる';cfmOk=()=>{try{navigator.clipboard.writeText(c);toast('コピーしました');}catch(e){ta.select();document.execCommand&&document.execCommand('copy');}};});
+document.querySelectorAll('#o-th button').forEach(b=>b.addEventListener('click',()=>{cfg.techHint=+b.dataset.v;saveUser();document.querySelectorAll('#o-th button').forEach(x=>x.classList.toggle('on',x===b));}));
 document.querySelectorAll('#o-vib button').forEach(b=>b.addEventListener('click',()=>{cfg.vib=+b.dataset.v;saveUser();document.querySelectorAll('#o-vib button').forEach(x=>x.classList.toggle('on',x===b));}));
 $('setClose').addEventListener('click',()=>{$('settings').hidden=true;saveUser();if(G&&G.paused&&G.phase!=='over')$('pause').hidden=false;});
 // every button gives a small tick
@@ -926,7 +931,7 @@ function renderForge(){
  const p=list.find(q=>q.id===fSel)||eq,on=p.id===eq.id;
  const T=trOf(p),gem=inv.gems||0;
  $('fDet').innerHTML=`<b class="fnm" style="color:${RAR[p.rar].col}">${partName(p)}</b>`+
-  (p.kind==='ha'?`<div class="ftech"><em>技「${BL[p.bt].tech}」</em>${BL[p.bt].sub}<small>練度 ${(inv.mast&&inv.mast[p.bt])||0}</small></div>`:'')+
+  (p.kind==='ha'?`<div class="ftech"><em>技「${BL[p.bt].tech}」<button class="howb" data-how="${p.bt}">使い方</button></em>${BL[p.bt].sub}<small>練度 ${(inv.mast&&inv.mast[p.bt])||0}</small></div>`:'')+
   `<div class="ftr"><span class="trc on">${T.n}</span><span>${T.d}</span></div>`+
   `<div class="fsub">性格を打ち直す（念晶 ${RECOST}）</div><div class="trs">${Object.entries(TR).filter(([k])=>k!==p.tr).map(([k,t])=>`<button class="trc" data-tr="${k}">${t.n}</button>`).join('')}</div>`+
   `<div class="fbtns"><button class="primary" id="fEq" ${on?'disabled':''}>${on?'装備中':'装備する'}</button><button class="blue" id="fMelt" ${on?'disabled':''}>溶かす <small>+${meltOf(p)}</small></button></div>`;
@@ -944,7 +949,7 @@ function newPart(b){if((inv.gems||0)<NEWCOST){toast('念晶が足りません。
  if(BL[k])$('cfSw').appendChild(swordCanvas(k));}
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=b.dataset.k;fSel=null;renderForge();});
 $('fList').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;fSel=b.dataset.mg||+b.dataset.id;renderForge();SFX.ui&&SFX.ui();});
-$('fDet').addEventListener('click',e=>{const tb=e.target.closest('.trc');
+$('fDet').addEventListener('click',e=>{const hw=e.target.closest('[data-how]');if(hw){showTech(hw.dataset.how);return;}const tb=e.target.closest('.trc');
  if(tb){const p=inv.items.find(q=>q.id===fSel);if(!p||p.tr===tb.dataset.tr)return;const t=TR[tb.dataset.tr];
   const cur=trOf(p),k2=tb.dataset.tr;
   confirmBox(`「${t.n}」に打ち直す？`,`${partName(p)}<br>いま「${cur.n}」${cur.d}<br>→ <b style="color:#ffe27a">「${t.n}」${t.d}</b><br>念晶 <span class="gem">${RECOST}</span> を使います（いま ${inv.gems||0}）`,()=>{
@@ -1379,6 +1384,23 @@ function tether(e,t){const s=e.sw;if(e.handW||G.kind==='walk'&&e.side)return;
  c.fillStyle=c.strokeStyle;for(let i=0;i<4;i++){const u=((t*(1.2+sp*2)+i/4)%1),x=(1-u)*(1-u)*hx+2*(1-u)*u*mx+u*u*s.cx,y=(1-u)*(1-u)*hy+2*(1-u)*u*my+u*u*s.cy;c.globalAlpha=(.5+sp*.4)*fl*Math.sin(u*Math.PI);c.beginPath();c.arc(x,y,1.6,0,7);c.fill();}
  c.globalAlpha=(.35+sp*.4)*fl;c.lineWidth=1.2;for(let i=0;i<3;i++){const a0=t*(2+i)+i*2.1;c.beginPath();c.arc(s.cx,s.cy,7+i*2.5,a0,a0+1.6);c.stroke();}
  c.restore();c.globalAlpha=1;}
+// on-field guide for the weapon technique: where to put the sword, and a ring that fills while you hold it there
+function techMarker(e,t){if(!e||e.gone||e.passive||G.phase!=='live'||G.kind==='watch'||cfg.techHint===0)return;const s=e.sw;if(s.st!=='idle')return;
+ const ring=(x,y,r,k,col,txt,sub)=>{c.save();c.strokeStyle=col;c.globalAlpha=.55+.2*Math.sin(t*4);c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.setLineDash([]);
+  if(k>0){c.globalAlpha=1;c.lineWidth=4;c.beginPath();c.arc(x,y,r,-Math.PI/2,-Math.PI/2+k*Math.PI*2);c.stroke();}
+  c.globalAlpha=.9;c.fillStyle=col;c.font='900 11px '+UIF;c.textAlign='center';c.fillText(txt,x,y+r+13);if(sub){c.font='700 9px '+UIF;c.fillText(sub,x,y+r+25);}c.restore();};
+ if(s.bt==='katana'){if(s.sheath){ring(s.cx,s.cy,30,1,'#ffe27a','納刀中','前へ払うと抜刀');return;}ring(e.bx+e.dir*14,FLOOR-34,52,Math.min(1,(s.iaiK||0)/.35),'#ffe27a','ここで止めて納刀','');}
+ else if(s.bt==='ooda'){if(s.tame){ring(s.cx,s.cy,30,1,'#ffb86b','溜め完了','振り下ろすと構え砕き');return;}ring(e.bx+e.dir*30,e.hy-130,40,Math.min(1,(s.tmK||0)/.6),'#ffb86b','頭上で止めて溜め','');}
+ else if(s.bt==='rapier'){if(s.tame){ring(s.cx,s.cy,28,1,'#9fd8ff','突きの構え','剣の向きにまっすぐ突く');return;}if(s.rguard)ring(s.cx,s.cy,28,Math.min(1,(s.tmK||0)/.25),'#9fd8ff','止めて溜め中','');}
+ else if(s.bt==='kod'&&s.niT>0)ring(s.cx,s.cy,28,s.niT/.75,'#9ff7ea','二の太刀','今すぐ振る');
+ else if(s.bt==='uchi'&&e.miT>0)ring(s.cx,s.cy,28,e.miT/1.1,'#ffe27a','返し斬り','今なら軽く振っても一本');}
+const TECHHOW={uchi:['返し斬り',['相手の攻撃が当たる直前に、指を止めて構える（見切り）','見切りが出たら、すぐに振る','この間は軽い振りでも一本になる'],'受けて返す、いちばん基本の剣'],
+ ooda:['溜め斬り',['剣を頭の上（点線の円）へ持っていく','そこで指を止めて待つ（円が満ちると「溜め」）','振り下ろすと、相手の構えごと砕く'],'外すと隙が大きいので、相手が構えた時に'],
+ kod:['二の太刀',['相手の攻撃を構えで受ける、または弾く','直後に光ったら、すぐにもう一度振る','二撃目は速く、軽くても一本になりやすい'],'弾かれやすいので、受けてから攻める'],
+ katana:['納刀・居合',['剣を腰の位置（足もとの点線の円）へ持っていく','そこで指を止めて待つ（円が満ちると「納刀」）','相手の攻撃に合わせて、前へ指を払う → 居合返し'],'納刀中は構えられない。抜くのが遅いと斬られる'],
+ rapier:['溜め突き',['指を止めて構える（受けはできない）','少し待つと「突きの構え」になる','剣の向きにまっすぐ指を突き出す → 踏み込み突き'],'横に払う斬りは一本になりにくい']};
+function techHTML(bt){const T=TECHHOW[bt];return `<div class="thw"><b>${BL[bt].name}「${T[0]}」</b><ol>${T[1].map(x=>`<li>${x}</li>`).join('')}</ol><small>${T[2]}</small></div>`;}
+function showTech(bt,then){confirmBox('技の使い方',techHTML(bt),then||null,'わかった');$('cfNo').hidden=true;}
 function sword(e,t){
  const s=e.sw,sd=e.pal||WD.fa.side[e.side],len=s.b.len,dull=s.st==='stag'||s.st==='fly';
  if(s.trail.length>1){c.lineCap='round';const T=s.trail,n=T.length;
@@ -1620,6 +1642,7 @@ function start(){
  G.p[0].magic=inv.magic||'thunder';G.p[1].magic=CPU_MAGIC[cfg.lvl];{const l=cfg.lvl,b1=G.p[1].sw.b;G.p[1].sw.b={...b1,look:{ha:Math.min(4,l),tsuba:Math.min(4,l),tsuka:Math.min(4,l),bt:G.p[1].sw.bt,hs:[0,1,2,1,0][l],ts:[0,3,1,4,2][l],ks:[0,9,6,15,18][l]}};}G.bolts=[];G.proj=[];
  resetRound();pops.length=0;pop('一本目',200,200,'#fff',1);
  window.__G=G;
+ try{const bt=G.p[0].sw.bt,P=prof();P.th=P.th||{};if(cfg.mode==='match'&&(P.th[bt]||0)<2&&TECHHOW[bt]){P.th[bt]=(P.th[bt]||0)+1;saveInv();G.paused=true;showTech(bt,()=>{if(G)G.paused=false;});}}catch(e){}
 }
 
 // ---------- sword physics: telekinesis holds the middle of the blade
@@ -2501,6 +2524,7 @@ function draw(t){
    const s=e.sw,held=G.phase==='ready'&&G.intro&&INTRO_T-G.pt<I_GO;if(!held&&s.st==='idle'&&!s.fast&&!s.guard&&!s.charge)c.translate(0,Math.sin(t*2.6+e.side*1.3)*1.3);
    if(!(s.fade>.3&&((t*60|0)%5))&&!behindBody(e))sword(e,t);c.restore();
    if(false){c.fillStyle=e.side?'#ff9a86':'#9ff7ea';c.globalAlpha=.6+.3*Math.sin(t*10);c.font='700 12px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.fillText('魂が揺らいでいる',e.sw.cx,e.sw.cy+26);c.globalAlpha=1;}}
+  techMarker(G.p[0],t);
   if(G.bind){const B=G.bind,x=B.x,y=B.y-44;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(x-50,y-5,100,10);
    c.fillStyle=w.side[0].glow;c.fillRect(x-50,y-5,50+B.v*50,10);c.fillStyle=w.side[1].glow;c.fillRect(x+B.v*50,y-5,50-B.v*50,10);c.fillStyle='#fff';c.fillRect(x+B.v*50-1.5,y-8,3,16);}
   if(G.bolts)drawMagic(t);
