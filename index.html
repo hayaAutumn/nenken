@@ -275,8 +275,8 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 {
 const W=720,H=405,SH=405;let FLOOR=345,GROUND=345,ISLE=false; // landscape: the fight fills the whole screen
 function setStage(isle){ISLE=isle;FLOOR=isle?268:345;GROUND=isle?FLOOR+88:345;}
-const CAMK=1.45,VIEWW=W/CAMK,VIEWH=H/CAMK; // world units visible on screen
-const camTop=()=>FLOOR-(ISLE?186:228);
+const CAMK=1.2,VIEWW=W/CAMK,VIEWH=H/CAMK; // world units visible on screen
+const camTop=()=>FLOOR-(ISLE?226:268);
 const toScr=(x,y)=>[(x-W/2)*CAMK+W/2,(y-camTop())*CAMK];
 function camOn(){c.translate(W/2,-camTop()*CAMK);c.scale(CAMK,CAMK);c.translate(-W/2,0);
  const z=G&&G.zoom;if(z&&z.t>0){z.t-=1/60;const k=Math.sin(Math.min(1,z.t/.9)*Math.PI)*.14;const fx=z.x,fy=z.y;c.translate(fx,fy);c.scale(1+k,1+k);c.translate(-fx,-fy);}}
@@ -702,7 +702,7 @@ const VS=650,VHIT=900,VSHALLOW=430,GAIN=1.7;
 let G=null;const pops=[];
 function pop(txt,x,y,col='#fff',big=0){if(big!==1&&pops.some(p=>p.txt===txt&&p.t<.6))return;{const sm=pops.filter(p=>p.big!==1);if(big!==1&&sm.length>=3)pops.splice(pops.indexOf(sm[0]),1);}const scr=x===200||big===1;if(x===200)x=W/2;if(scr&&y>H-24)y=H-48;if(big===1&&y<SH){for(let i=pops.length-1;i>=0;i--)if(pops[i].big===1&&pops[i].y<SH)pops.splice(i,1);x=W/2;y=120;}pops.push({txt,x,y,col,big,t:0,scr});}
 function mkSide(side,bt,bb){
- const dir=side?-1:1,bx=side?W/2+166:W/2-166,b=bb||BL[bt],hx=bx+dir*14,hy=FLOOR-56;
+ const dir=side?-1:1,bx=side?W/2+210:W/2-210,b=bb||BL[bt],hx=bx+dir*14,hy=FLOOR-56;
  const sw={b,bt,cx:bx+dir*78,cy:FLOOR-96,x:0,y:0,ang:-Math.PI/2+dir*.25,om:0,guard:false,st:'idle',t:0,trail:[],armed:false,armT:0,fast:false,hit:false,peak:0,vtx:0,vty:0,vhx:0,vhy:0,vx:0,vy:0,spin:0};
  syncHilt(sw);sw.fx=sw.cx;sw.fy=sw.cy;
  return {side,dir,bx,hx,hy,foeAng:side?Math.PI:0,R:360-b.len,sw,score:0,gauge:0,hitT:0,nen:100,magic:null,slowT:0,wardT:0,flameT:0,pullT:0};
@@ -812,7 +812,7 @@ function closest(ax,ay,bx,by,cx,cy,dx,dy){
  return b;
 }
 const pv=(s,u)=>Math.hypot(s.vhx+(s.vtx-s.vhx)*u,s.vhy+(s.vty-s.vhy)*u);
-function reachOf(e){return 360-e.sw.b.len*.5+(e.sw.armed&&e.sw.bt==='kod'?80:0);} // how far the middle of the sword can go
+function reachOf(e){return 450-e.sw.b.len*.5+(e.sw.armed&&e.sw.bt==='kod'?80:0);} // how far the middle of the sword can go
 // the target point may not sit inside the other wielder, so a blade cannot be pinned there spinning
 const WARD=30;
 function ward(e,x,y){const f=G&&G.p[1-e.side];if(!f||f.gone||f.passive)return[x,y];const bx=f.bx,by=FLOOR-40,dx=x-bx,dy=y-by,d=Math.hypot(dx,dy);
