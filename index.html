@@ -506,6 +506,22 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .tile .fv{position:absolute;right:3px;top:2px;color:#ffd24a;font-size:15px;-webkit-text-stroke:1px #3a2a14}
 .favb{margin-left:6px;font:inherit;font-size:16px;line-height:1;padding:2px 7px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:#b59a5a;-webkit-text-stroke:0;vertical-align:middle}.favb.on{background:#ffd24a;color:#3a2a14}
 .newg button.on{outline:3px solid #ffd24a}
+#forge .tile .lk{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;font-weight:900;color:#fff;-webkit-text-stroke:2px #1a1020;paint-order:stroke fill}
+#forge .tile.lock{filter:saturate(.2) brightness(.75)}#forge .tile.lock img{opacity:.55}
+#forge .tile .nw,#forge .slots .nb{position:absolute;right:3px;top:2px;background:#ff4a6a;color:#fff;font-size:9px;font-weight:900;font-style:normal;padding:0 5px;border-radius:999px;-webkit-text-stroke:0}#forge .slots button{position:relative}
+#forge .tile .rk{max-width:92%;overflow:hidden;white-space:nowrap}
+.mjt{grid-template-columns:repeat(4,1fr)!important}.mjtile{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;--rc:#ffd24a}
+.mjg{font-family:"Zen Kaku Gothic New","Hiragino Mincho ProN",serif;font-weight:900;font-size:30px;line-height:1;color:#3a2a14;text-shadow:0 1px 0 #fff}.mjtile small{font-size:10px;font-weight:900;color:#3a2a14}
+.mjbig{font-family:"Zen Kaku Gothic New","Hiragino Mincho ProN",serif;font-size:54px;font-weight:900;line-height:1.05;color:#ffd24a;text-align:center;-webkit-text-stroke:2px #3a2a14;paint-order:stroke fill;text-shadow:0 0 18px rgba(255,210,74,.5)}
+.flore{font-size:11.5px;line-height:1.45;color:#e8dcff;text-align:center;margin:2px 0}.flore b{color:#ffe27a}
+.fbt{display:block;font-size:11px;color:#cbb8f0;-webkit-text-stroke:0}
+.mslots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0}.mslot{font:inherit;display:flex;flex-direction:column;align-items:center;padding:4px;border-radius:12px;border:2px dashed #b9a6e0;background:rgba(255,255,255,.06);color:#e8dcff;min-height:0!important;height:auto!important;box-shadow:none!important}
+.mslot b{font-family:"Zen Kaku Gothic New","Hiragino Mincho ProN",serif;font-size:22px;line-height:1.1}.mslot small{font-size:10px}.mslot.on{border-style:solid;border-color:#ffd24a;background:#fff4d8;color:#3a2a14}
+.mjpick button{display:flex;flex-direction:column;align-items:center}.mjpick .mjg{font-size:24px}
+.rdrops .pc .mjg{display:block;font-size:40px;margin:6px 0}
+#qList .qrow.tw .rw{font-style:normal;font-size:11px;margin-left:4px;color:#3a2a14;background:#ffd24a;border-radius:6px;padding:0 4px;border:1.5px solid #3a2a14}#qList .qrow.tw.boss{border-color:#ff9a6a}
+.twsw{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:12px;padding:4px 8px;margin:4px 0}.twsw img{width:52px;height:52px}.twsw .mjg{font-size:34px;width:52px;text-align:center}.twsw small{font-size:10.5px;opacity:.85}
+.qrw{background:#ffd24a;color:#3a2a14;border-radius:8px;padding:1px 7px;font-weight:900;font-size:11px;border:2px solid #3a2a14}
 </style>
 </head>
 <body>
@@ -619,7 +635,7 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 <div id="rSub" class="rsub"></div>
 <div id="rStars" class="rstars" hidden></div><div id="rStats" class="rstats"></div>
 <div class="rxp"><div class="rxpL"><b id="rLv"></b><span id="rXpN"></span></div><div class="xp big"><i id="rXp"></i></div><div id="rUp" class="rup" hidden>ランクアップ！</div></div></div>
-<div class="rr"><h2 id="rDropH">手に入れた部品</h2><div id="rDrops" class="rdrops"></div><div id="rNoDrop" class="rnod">今回は部品なし</div></div>
+<div class="rr"><h2 id="rDropH">手に入れたもの</h2><div id="rDrops" class="rdrops"></div><div id="rNoDrop" class="rnod">今回は剣・銘の文字なし</div></div>
 <div class="rbtns"><button id="rAgain" class="primary">もう一度</button><button id="rForge">鍛冶場</button><button id="rHome">ホーム</button></div>
 </div>
 </div>
@@ -752,8 +768,8 @@ opt('o-vol',[[3,'大'],[2,'中'],[1,'小'],[0,'なし']],'vol');opt('o-bgm',[[3,
 const applyVol=()=>{VOL=[0,.35,.7,1][cfg.vol];if(MST)MST.gain.value=VOL;};
 $('o-vol').addEventListener('click',()=>{applyVol();saveUser();});$('o-bgm').addEventListener('click',()=>{saveUser();});
 $('go').addEventListener('click',()=>{menu.hidden=true;$('drops').innerHTML='';withGuide(()=>cfg.mode==='match'?showVS(start):start());});
-function showVS(f,foe){const v=$('vs'),h=partOf('ha');$('vsA').textContent=USER||'あなた';$('vsAs').textContent=(h.mei||BL[h.bt].name)+'・'+MAGIC[inv.magic||'thunder'].name;
- $('vsB').textContent=foe||LV[cfg.lvl].name;$('vsBr').textContent=FOERANK[cfg.lvl];$('vsBs').textContent=BL[FOEWEP[cfg.lvl]].name+(CPU_MAGIC[cfg.lvl]?'・'+MAGIC[CPU_MAGIC[cfg.lvl]].name:'');
+function showVS(f,foe,sub){const v=$('vs'),h=partOf('ha');$('vsA').textContent=USER||'あなた';$('vsAs').textContent=(h.mei||BL[h.bt].name)+'・'+MAGIC[inv.magic||'thunder'].name;
+ $('vsB').textContent=foe||LV[cfg.lvl].name;$('vsBr').textContent=FOERANK[cfg.lvl];$('vsBs').textContent=sub||(BL[FOEWEP[cfg.lvl]].name+(CPU_MAGIC[cfg.lvl]?'・'+MAGIC[CPU_MAGIC[cfg.lvl]].name:''));
  v.classList.remove('out');v.hidden=false;try{SFX.clang&&SFX.clang(1);}catch(e){}buzz&&buzz(30);
  setTimeout(()=>{v.classList.add('out');f();},1250);setTimeout(()=>{v.hidden=true;},1600);}
 $('homeBtn').addEventListener('click',goHome);
@@ -815,7 +831,7 @@ const needXp=lv=>100+lv*50;
 function prof(){if(!inv.prof)inv.prof={lv:1,xp:0,rec:{},best:0,games:0,guided:false,seen:inv.nid||0};return inv.prof;}
 const rankOf=lv=>RANKS.filter(r=>lv>=r[0]).pop()[1];
 function grantXp(n){const P=prof(),from={lv:P.lv,xp:P.xp};P.xp+=n;let ups=0;while(P.xp>=needXp(P.lv)){P.xp-=needXp(P.lv);P.lv++;ups++;}saveInv();return {from,ups};}
-function newCount(){return inv?Math.max(0,inv.items.filter(p=>p.id>prof().seen).length):0;}
+function newCount(){return inv?((inv.swNew||[]).length+(inv.mjNew||[]).length):0;}
 // pause / guide
 const pauseBtn=$('pauseBtn');
 function pauseGame(){if(!G||G.phase==='over'||!$('pause').hidden)return;if(G.net){toast('オンライン対戦中は止められません');return;}G.paused=true;$('pRetry').hidden=!!G.story;$('pause').hidden=false;}
@@ -837,10 +853,10 @@ $('hSet').addEventListener('click',()=>{renderOpts();$('settings').hidden=false;
 $('hProf').addEventListener('click',openRecord);
 $('recClose').addEventListener('click',()=>{$('record').hidden=true;});
 function openRecord(){const P=prof(),R=P.rec,lv=['練習','初級','中級','上級','達人'];
- const best=inv.items.reduce((m,p)=>Math.max(m,p.rar),0);
+ 
  $('recBody').innerHTML=`<div class="rec"><div><span>${rankOf(P.lv)}</span><b>Lv.${P.lv}</b></div><div><span>次のランクまで</span><b>${needXp(P.lv)-P.xp} EXP</b></div>
  <h2>CPU対戦</h2>${lv.map((n,i)=>{const r=R[i]||[0,0];return `<div><span>${n}</span><b>${r[0]}勝 ${r[1]}敗</b></div>`;}).join('')}
- <h2>そのほか</h2><div><span>最速の振り</span><b>${P.best||0}</b></div><div><span>遊んだ回数</span><b>${P.games||0}回</b></div><div><span>持っている部品</span><b>${inv.items.length}個</b></div><div><span>いちばん良い部品</span><b style="color:${RAR[best].col}">${RAR[best].n}</b></div>
+ <h2>そのほか</h2><div><span>最速の振り</span><b>${P.best||0}</b></div><div><span>遊んだ回数</span><b>${P.games||0}回</b></div><div><span>集めた剣</span><b>${inv.swords.length} / ${SWD.length}本</b></div><div><span>銘の文字</span><b>${(inv.moji||[]).length} / ${MJO.length}字</b></div><div><span>覇者の塔</span><b>${prof().tower||0} / 50階</b></div>
  <div><span>ストーリー</span><b>${localStorage.getItem('nenken.story.'+USER)==='1'?'1章 クリア':'1章 挑戦中'}</b></div></div>`;
  $('record').hidden=false;}
 // result screen
@@ -852,8 +868,8 @@ function showResult(o){hideAll();$('result').hidden=false;try{jingle(o.cls==='wi
  const bar=$('rXp');bar.style.transition='none';bar.style.width=(g.ups?0:g.from.xp/needXp(P.lv)*100)+'%';void bar.offsetWidth;bar.style.transition='';setTimeout(()=>{bar.style.width=(P.xp/needXp(P.lv)*100)+'%';},120);
  if(g.ups)setTimeout(()=>{SFX.clang(1);},700);
  const D=o.drops||[];$('rNoDrop').hidden=!!D.length;
- $('rDrops').innerHTML=D.slice(-8).map((p,i)=>`<div class="pc" style="--rc:${RAR[p.rar].col};animation-delay:${.35+i*.15}s"><b>${RAR[p.rar].n}</b><img src="${partThumb(p)}" alt=""><div class="nm">${p.mei||KIND[p.kind]}</div><div class="mt">${p.kind==='ha'?BL[p.bt].name:mainText(p).split('・')[0]}</div></div>`).join('');
- D.forEach((p,i)=>{if(p.rar>=2)setTimeout(()=>ring(1400+p.rar*200,.5,.04),350+i*180);});
+ $('rDrops').innerHTML=D.slice(-8).map((p,i)=>p.t==='sw'?`<div class="pc big" style="--rc:${RAR[SWM[p.k].r].col};animation-delay:${.35+i*.15}s"><b>新しい剣</b><img src="${swThumb(p.k)}" alt=""><div class="nm">${SWM[p.k].n}</div><div class="mt">${BL[SWM[p.k].bt].name}</div></div>`:`<div class="pc" style="--rc:#ffd24a;animation-delay:${.35+i*.15}s"><b>銘の文字</b><span class="mjg">${MJC(p.k)}</span><div class="nm">${TR[p.k].n}</div><div class="mt">${TR[p.k].d.split('／')[0]}</div></div>`).join('');
+ D.forEach((p,i)=>setTimeout(()=>ring(1600+i*200,.5,.04),350+i*180));
  $('rAgain').hidden=!o.again;$('rAgain').textContent=o.againT||'もう一度';rAgainF=o.again;}
 let rAgainF=null;
 $('rAgain').addEventListener('click',()=>{$('result').hidden=true;rAgainF&&rAgainF();});
@@ -861,7 +877,7 @@ $('rHome').addEventListener('click',goHome);
 $('rForge').addEventListener('click',()=>{$('result').hidden=true;forgeFrom='result';forge.hidden=false;renderForge();});
 let toastT=0;function toast(t){const el=$('toast');if(el.parentNode!==document.body){document.body.appendChild(el);el.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:80';}el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200);}
 let forgeFrom='home';
-function goHome(){G=null;hideAll();$('home').hidden=false;TH='ruins';ISLE=false;refreshHome();saveUser();setTimeout(loginBonus,350);}
+function goHome(){G=null;hideAll();$('home').hidden=false;TH='ruins';ISLE=false;if(inv&&inv.swords)syncRewards();refreshHome();saveUser();setTimeout(loginBonus,350);}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const LBG=[3,3,5,3,3,5,12];
 function loginBonus(){if(!inv||$('home').hidden)return;const L=inv.lb||(inv.lb={last:'',n:0});L.n=L.n||0;if(L.last===today())return;
@@ -880,7 +896,7 @@ function refreshHome(){if(!inv)return;const h=partOf('ha'),P=prof();{const q=QUE
  const done=(()=>{try{return localStorage.getItem('nenken.story.'+USER)==='1';}catch(e){return false;}})();
  $('hRank').textContent=rankOf(P.lv);$('hLv').textContent='Lv.'+P.lv;$('hXp').style.width=(P.xp/needXp(P.lv)*100)+'%';
  const nc=newCount();$('hBadge').hidden=!nc;$('hBadge').textContent=nc>9?'9+':nc;{const mr=missReady();$('mBadge').hidden=!mr;$('mBadge').textContent=mr;}if($('hRate'))$('hRate').textContent=`念位 ${P.rate||1000}・${(P.on||[0,0])[0]}勝`;
- $('hSword').innerHTML=`<b style="color:${RAR[h.rar].col}">${partOf('ha').mei||RAR[h.rar].n}　${BL[h.bt].name}</b>${BL[h.bt].sub.split('・').map(x=>`<span>${x}</span>`).join('・')}<br><span>魔法 ${MAGIC[inv.magic||'thunder'].name}</span>`;}
+ $('hSword').innerHTML=`<b style="color:${RAR[h.rar].col}">${h.mei}　${BL[h.bt].name}</b>${BL[h.bt].sub.split('・').map(x=>`<span>${x}</span>`).join('・')}<br><span>魔法 ${MAGIC[inv.magic||'thunder'].name}</span>`;}
 function openSetup(kind){$('home').hidden=true;menu.hidden=false;$('drops').innerHTML='';
  const pr=kind==='practice';cfg.mode=pr?'guard':'match';
  $('modeRow').hidden=true;$('mt').textContent=pr?'練習':'CPU対戦';$('ms').textContent=pr?'60秒・斬られても一本にならない':'3本先取・体に一撃で一本';
@@ -899,8 +915,8 @@ document.querySelectorAll('#o-vib button').forEach(b=>b.addEventListener('click'
 $('setClose').addEventListener('click',()=>{$('settings').hidden=true;saveUser();if(G&&G.paused&&G.phase!=='over')$('pause').hidden=false;});
 // every button gives a small tick
 document.addEventListener('click',e=>{if(e.target.closest('button'))SFX.ui();},true);
-const forge=document.getElementById('forge');let fTab='ha';
-const KICO={ha:'<svg viewBox="0 0 24 24"><path d="M19 3l2 2-11 11-2-2z" fill="currentColor"/><path d="M6 13l5 5M4 20l3-3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>',
+const forge=document.getElementById('forge');let fTab='sw';
+const KICO={mj:'<svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-size="17" font-weight="900" fill="currentColor">銘</text></svg>',sw:'<svg viewBox="0 0 24 24"><path d="M19 3l2 2-11 11-2-2z" fill="currentColor"/><path d="M6 13l5 5M4 20l3-3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>',ha:'<svg viewBox="0 0 24 24"><path d="M19 3l2 2-11 11-2-2z" fill="currentColor"/><path d="M6 13l5 5M4 20l3-3" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>',
  tsuba:'<svg viewBox="0 0 24 24"><path d="M3 10h18v4H3z" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="#000" stroke-width="1"/><path d="M11 2h2v7h-2zM11 15h2v7h-2z" fill="currentColor" opacity=".35"/></svg>',
  tsuka:'<svg viewBox="0 0 24 24"><path d="M10 3h4v14h-4z" fill="currentColor"/><path d="M10 6l4 2M10 9l4 2M10 12l4 2" stroke="#000" stroke-width="1.2"/><circle cx="12" cy="20" r="2.6" fill="currentColor"/></svg>',
  magic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4l2.2 5.6 6 .4-4.6 3.8 1.5 5.8L12 16.4 6.9 19.6l1.5-5.8L3.8 10l6-.4z" fill="currentColor"/></svg>'};
@@ -916,12 +932,15 @@ function drawPreview(pb,cvEl,big){PVB=pb;const pc=(cvEl||$('pv')).getContext('2d
  let g=pc.createLinearGradient(0,ay,0,ay+4);g.addColorStop(0,'rgba(255,190,120,.7)');g.addColorStop(1,'rgba(255,190,120,0)');pc.fillStyle=g;pc.fillRect(ax-80,ay,184,4);}
  g=pc.createRadialGradient(ax,big?50:ay-50,4,ax,big?50:ay-50,150);g.addColorStop(0,'rgba(255,170,80,.18)');g.addColorStop(1,'rgba(255,170,80,0)');pc.fillStyle=g;pc.fillRect(0,0,Wd,Hd);
  const b=pb||buildBlade(),s={b,bt:pb?b.bt||partOf('ha').bt:partOf('ha').bt,trail:[],x:Wd/2-b.len/2+10,y:ay-12,cx:Wd/2,cy:ay-12,ang:0,st:'idle',fast:false,guard:false,armed:false};
- if(pb&&fTab==='ha'){const p=inv.items.find(q=>q.id===fSel);if(p)s.bt=p.bt;}
+ if(pb)s.bt=pb.bt;
  b.look={...b.look};
  const keep=c;c=pc;try{pc.save();{const gl=Math.max(18,b.len*.22),kk=Math.min(big?3.2:2.7,(big?250:272)/(b.len+gl+16));pc.translate(Wd/2,big?50:ay-56);pc.rotate(big?0:-.2);pc.scale(kk,kk);pc.translate(big?gl*.5-12:gl*.5,0);}pc.translate(-Wd/2,-(ay-12));sword({side:0,sw:s},0);pc.restore();}finally{c=keep;}}
 function statRows(b){const q=(k)=>[(FX(b,k,1)||0)+40,80,v=>{v=Math.round(v-40);return (v>0?'+':'')+v+'%';}];return [['長さ',b.len,140,v=>v],['重さ',b.m,2,v=>v],['見切り',b.jw,.5,v=>v.toFixed(2)+'秒'],['振り',...q('swing')],['弾く力',...q('knock')],['構えの持ち',...q('guardCost')]];}
-function previewBlade(){if(fSel==null||fTab==='magic')return null;const keep=inv.eq[fTab];inv.eq[fTab]=fSel;try{return buildBlade();}finally{inv.eq[fTab]=keep;}}
-const FSN={str:'強さ順',new:'入手順',type:'種類順',tr:'性格順'};
+function previewBlade(){if(fTab!=='sw'||fSel==null)return null;const x=ownSw(fSel);if(!x||x.id===inv.eqS)return null;return buildBlade(x);}
+const RECOST=8,NEWCOST=6;
+const FSN={str:'強さ順',new:'入手順',type:'種類順'};
+const FTAB={sw:'剣',mj:'銘',magic:'魔法'};
+function meiHTML(x){return `<div class="mslots">${[0,1].map(i=>{const m=(x.mei||[])[i];return `<button class="mslot ${m?'on':''}" data-slot="${i}">${m?`<b>${MJC(m)}</b><small>${TR[m].n}</small>`:'<b>＋</b><small>銘を刻む</small>'}</button>`;}).join('')}</div>`;}
 function renderForge(){
  const cur=buildBlade(),pb=previewBlade(),R1=statRows(cur),R2=pb?statRows(pb):null;
  $('fStats').innerHTML=R1.map((r,k)=>{const v=r[1],v2=R2?R2[k][1]:v,d=v2-v,f=Math.min(1,v/r[2]),f2=Math.min(1,v2/r[2]);
@@ -929,59 +948,63 @@ function renderForge(){
   (()=>{const fx=Object.entries((pb||cur).fx).map(([k,v])=>afText({k,v},1));return fx.length?`<div class="fx">効果：${fx.join('・')}</div>`:'';})();
  drawPreview(pb);
  $('fGem').textContent=inv.gems||0;
- $('fTabs').innerHTML=Object.entries(KIND).map(([k,n])=>{const p=k==='magic'?null:partOf(k),col=p?RAR[p.rar].col:'#c08bff';
-  return `<button data-k="${k}" class="${fTab===k?'on':''}" style="color:${col}">${KICO[k]}<span><b style="color:#efe6d2">${n}</b><small style="color:${col}">${k==='magic'?MAGIC[inv.magic||'thunder'].name:RAR[p.rar].n}</small></span></button>`;}).join('');
- if(fTab==='magic'){$('fNew').innerHTML='';const sel=fSel||inv.magic||'thunder';
+ const cs=curSw(),CS=SWM[cs.k];
+ $('fTabs').innerHTML=Object.entries(FTAB).map(([k,n])=>{const col=k==='sw'?RAR[CS.r].col:k==='mj'?'#ffd24a':'#c08bff',sub=k==='sw'?CS.n:k==='mj'?((cs.mei||[]).filter(Boolean).map(MJC).join('')||'なし'):MAGIC[inv.magic||'thunder'].name,nw=k==='sw'?(inv.swNew||[]).length:k==='mj'?(inv.mjNew||[]).length:0;
+  return `<button data-k="${k}" class="${fTab===k?'on':''}" style="color:${col}">${KICO[k]||''}<span><b style="color:#efe6d2">${n}</b><small style="color:${col}">${sub}</small></span>${nw?'<i class="nb">NEW</i>':''}</button>`;}).join('');
+ $('fNew').innerHTML='';
+ if(fTab==='magic'){const sel=fSel||inv.magic||'thunder';
   $('fHd').innerHTML=`<span>魔法</span><span>${Object.keys(MAGIC).length}種</span>`;
-  $('fList').innerHTML=Object.entries(MAGIC).map(([k,m])=>`<button class="tile ${sel===k?'sel':''}" data-mg="${k}" style="--rc:#c08bff"><span class="gl">${MGL[k]||'魔'}</span>${inv.magic===k?'<span class="eq">E</span>':''}</button>`).join('');
-  const m=MAGIC[sel];$('fDet').innerHTML=`<b style="color:#d9b8ff">${m.name}</b><div class="st">${m.sub}</div><div class="af">魔力が満ちたら、2回タップで放つ</div><button class="primary" id="fEq" ${inv.magic===sel?'disabled':''}>${inv.magic===sel?'装備中':'装備する'}</button>`;return;}
- const eq=partOf(fTab),FS=inv.fsort||(inv.fsort={k:'str',d:1,f:'all'}),BTO=Object.keys(BL),TRO=Object.keys(TR);
- const all=inv.items.filter(p=>p.kind===fTab),flt=fTab==='ha'&&FS.f!=='all'?all.filter(p=>p.bt===FS.f||p.id===eq.id):all;
- const key={str:p=>p.rar*1e3+(p.lv||0),new:p=>p.id,type:p=>fTab==='ha'?-BTO.indexOf(p.bt)*100+p.rar:-TRO.indexOf(p.tr||'none')*100+p.rar,tr:p=>-TRO.indexOf(p.tr||'none')*100+p.rar}[FS.k]||(p=>p.rar);
- const list=flt.sort((a,b)=>(b.id===eq.id)-(a.id===eq.id)||(!!b.fav)-(!!a.fav)||FS.d*(key(b)-key(a))||b.id-a.id);
- if(fSel==null||!list.some(p=>p.id===fSel))fSel=eq.id;
- $('fHd').innerHTML=`<span>${KIND[fTab]} <small>${list.length}${flt.length<all.length?'/'+all.length:''}個</small></span><span class="fsrt"><button id="fSortK">${FSN[FS.k]}</button><button id="fSortD" aria-label="昇順・降順">${FS.d>0?'▼':'▲'}</button></span>`+
-  (fTab==='ha'?`<div class="fflt">${[['all','すべて'],...BTO.map(k=>[k,BL[k].name])].map(([k,n])=>`<button data-flt="${k}" class="${FS.f===k?'on':''}">${n}</button>`).join('')}</div>`:'');
- $('fList').innerHTML=list.map(p=>{const col=RAR[p.rar].col;
-  return `<button class="tile ${p.id===fSel?'sel':''}" data-id="${p.id}" style="--rc:${col}" aria-label="${partName(p)}"><img src="${partThumb(p)}" alt=""><span class="rk">${trOf(p).n}</span>${p.id===eq.id?'<span class="eq">E</span>':p.fav?'<span class="fv">★</span>':''}</button>`;}).join('');
- const p=list.find(q=>q.id===fSel)||eq,on=p.id===eq.id;
- const T=trOf(p),gem=inv.gems||0;
- $('fDet').innerHTML=`<b class="fnm" style="color:${RAR[p.rar].col}">${partName(p)}<button class="favb ${p.fav?'on':''}" id="fFav" aria-label="お気に入り">${p.fav?'★':'☆'}</button></b>`+
-  (p.kind==='ha'?`<div class="ftech"><em>技「${BL[p.bt].tech}」<button class="howb" data-how="${p.bt}">使い方</button></em>${BL[p.bt].sub}<small>練度 ${(inv.mast&&inv.mast[p.bt])||0}</small></div>`:'')+
-  `<div class="ftr"><span class="trc on">${T.n}</span><span>${T.d}</span></div>`+
-  `<div class="fsub">性格を打ち直す（念晶 ${RECOST}）</div><div class="trs">${Object.entries(TR).filter(([k])=>k!==p.tr).map(([k,t])=>`<button class="trc" data-tr="${k}">${t.n}</button>`).join('')}</div>`+
-  `<div class="fbtns"><button class="primary" id="fEq" ${on?'disabled':''}>${on?'装備中':'装備する'}</button><button class="blue" id="fMelt" ${on||p.fav?'disabled':''}>${p.fav?'★保護中':'溶かす <small>+'+meltOf(p)+'</small>'}</button></div>`;
- $('fNew').innerHTML=`<button class="blue" id="fNewB">＋ 新しく打つ<small>念晶 ${NEWCOST}</small></button>`;}
-const RECOST=8,NEWCOST=6,meltOf=p=>2+p.rar*2;
-function forgeHit(){try{SFX.clang(1.2);}catch(err){snd(1200,.12,.1);}const a=document.querySelector('.anvil');a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash');}
-$('fNew').addEventListener('click',e=>{if(!e.target.closest('#fNewB'))return;
- const opts=fTab==='ha'?BTS.map(bt=>`<button class="blue" data-new="${bt}">${BL[bt].name}<small>${BL[bt].tech}</small></button>`).join(''):`<button class="blue" data-new="${fTab}">素の${KIND[fTab]}</button>`;
- confirmBox('何を打つ？',`<div class="newg">${opts}</div>念晶 <span class="gem">${NEWCOST}</span>（いま ${inv.gems||0}）`,null,'やめる');$('cfNo').hidden=true;});
-$('cfX').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(!b)return;$('cfm').hidden=true;$('cfNo').hidden=false;newPart(b);});
-function newPart(b){if((inv.gems||0)<NEWCOST){toast('念晶が足りません。クエストで手に入ります');return;}
- const k=b.dataset.new,nm=BL[k]?BL[k].name+'の刀身':'素の'+KIND[k];
- confirmBox(nm+'を打つ？',(BL[k]?`<div id="cfSw"></div>技「${BL[k].tech}」${BL[k].sub}<br>`:'')+`念晶 <span class="gem">${NEWCOST}</span> を使います（いま ${inv.gems||0}）`,()=>{if((inv.gems||0)<NEWCOST)return;
-  inv.gems-=NEWCOST;const pt=BL[k]?makePart('ha',0,k,'none'):makePart(k,0,null,'none');inv.items.push(pt);fSel=pt.id;saveInv();renderForge();forgeHit();toast(partName(pt)+'を打った');},'打つ');
- if(BL[k])$('cfSw').appendChild(swordCanvas(k));}
+  $('fList').className='tiles';$('fList').innerHTML=Object.entries(MAGIC).map(([k,m])=>`<button class="tile ${sel===k?'sel':''}" data-mg="${k}" style="--rc:#c08bff"><span class="gl">${MGL[k]||'魔'}</span>${inv.magic===k?'<span class="eq">E</span>':''}</button>`).join('');
+  const m=MAGIC[sel];$('fDet').innerHTML=`<b class="fnm" style="color:#d9b8ff">${m.name}</b><div class="flore">${m.sub}</div><div class="flore">魔力が満ちたら、2回タップで放つ</div><div class="fbtns"><button class="primary" id="fEq" ${inv.magic===sel?'disabled':''}>${inv.magic===sel?'装備中':'装備する'}</button></div>`;return;}
+ if(fTab==='mj'){const own=inv.moji||[],sel=fSel&&TR[fSel]?fSel:(own[0]||MJO[0]);fSel=sel;
+  $('fHd').innerHTML=`<span>銘の文字 <small>${own.length}/${MJO.length}字</small></span>`;
+  $('fList').className='tiles mjt';$('fList').innerHTML=MJO.map(k=>{const o=own.includes(k);return `<button class="tile mjtile ${sel===k?'sel':''} ${o?'':'lock'}" data-mj="${k}"><span class="mjg">${o?MJC(k):'？'}</span><small>${o?TR[k].n:'未入手'}</small>${(inv.mjNew||[]).includes(k)?'<span class="nw">NEW</span>':''}</button>`;}).join('');
+  const o=own.includes(sel),qi=Object.entries(MJQ).find(([q,m])=>m===sel),tf=TMJ[MJO.indexOf(sel)];
+  $('fDet').innerHTML=`<div class="mjbig">${o?MJC(sel):'？'}</div><b class="fnm" style="color:#ffd24a">${o?'「'+TR[sel].n+'」':'まだ持っていない文字'}</b><div class="ftr"><span>${TR[sel].d}</span></div><div class="flore">${o?'剣の銘の枠に刻むと、この効果がつく。剣ひとつに2文字まで。刻み直しもできる。':'手に入れ方：クエスト '+(qi?qi[0]:'')+' をクリア／覇者の塔 '+tf+'階を突破'}</div>`+
+   (o?`<div class="fbtns"><button class="primary" id="fMjTo">いまの剣に刻む</button></div>`:'');
+  if(inv.mjNew&&inv.mjNew.includes(sel)){inv.mjNew=inv.mjNew.filter(k=>k!==sel);saveInv();}
+  return;}
+ const FS=inv.fsort||(inv.fsort={k:'str',d:1,f:'all'});if(!FSN[FS.k])FS.k='str';const BTO=Object.keys(BL);
+ const all=SWD,flt=FS.f!=='all'?all.filter(S=>S.bt===FS.f):all;
+ const own=k=>ownSw(k),key={str:S=>S.r*10+(own(S.k)?1:0),new:S=>own(S.k)?own(S.k).id:-1,type:S=>-BTO.indexOf(S.bt)*10+S.r}[FS.k];
+ const list=flt.slice().sort((a,b)=>(own(b.k)&&own(b.k).id===inv.eqS)-(own(a.k)&&own(a.k).id===inv.eqS)||(!!own(b.k))-(!!own(a.k))||FS.d*(key(b)-key(a))||SWD.indexOf(a)-SWD.indexOf(b));
+ if(fSel==null||!SWM[fSel])fSel=cs.k;
+ $('fHd').innerHTML=`<span>剣 <small>${inv.swords.length}/${SWD.length}本</small></span><span class="fsrt"><button id="fSortK">${FSN[FS.k]}</button><button id="fSortD" aria-label="昇順・降順">${FS.d>0?'▼':'▲'}</button></span>`+
+  `<div class="fflt">${[['all','すべて'],...BTO.map(k=>[k,BL[k].name])].map(([k,n])=>`<button data-flt="${k}" class="${FS.f===k?'on':''}">${n}</button>`).join('')}</div>`;
+ $('fList').className='tiles';
+ $('fList').innerHTML=list.map(S=>{const o=own(S.k),col=RAR[S.r].col;
+  return `<button class="tile swt ${S.k===fSel?'sel':''} ${o?'':'lock'}" data-sw="${S.k}" style="--rc:${col}" aria-label="${S.n}"><img src="${swThumb(S.k,!o)}" alt=""><span class="rk">${o?S.n:'？？'}</span>${o&&o.id===inv.eqS?'<span class="eq">E</span>':''}${(inv.swNew||[]).includes(S.k)?'<span class="nw">NEW</span>':''}${!o?`<span class="lk">${S.st?'打てる':S.tw?'塔'+S.tw+'階':S.q}</span>`:''}</button>`;}).join('');
+ const S=SWM[fSel],x=own(fSel),on=x&&x.id===inv.eqS;
+ if(inv.swNew&&inv.swNew.includes(fSel)){inv.swNew=inv.swNew.filter(k=>k!==fSel);saveInv();}
+ $('fDet').innerHTML=`<b class="fnm" style="color:${RAR[S.r].col}">${x?swName(x):S.n}<small class="fbt">${BL[S.bt].name}・${RAR[S.r].n}</small></b>`+
+  `<div class="ftech"><em>技「${BL[S.bt].tech}」<button class="howb" data-how="${S.bt}">使い方</button></em>${BL[S.bt].sub}<small>練度 ${(inv.mast&&inv.mast[S.bt])||0}</small></div>`+
+  `<div class="flore">${S.lore}</div>`+
+  (x?`<div class="fsub">銘（念晶 ${RECOST} で刻む・外すのは無料）</div>${meiHTML(x)}<div class="fbtns"><button class="primary" id="fEq" ${on?'disabled':''}>${on?'装備中':'装備する'}</button></div>`
+    :`<div class="fsub">手に入れ方</div><div class="flore"><b>${swSrc(S)}</b></div>${S.st?`<div class="fbtns"><button class="primary" id="fMake">打つ <small>念晶 ${NEWCOST}</small></button></div>`:''}`);}
+function forgeHit(){try{SFX.clang&&SFX.clang(1);}catch(e){}}
+function pickMei(x,slot){const own=(inv.moji||[]).filter(k=>!(x.mei||[]).includes(k)||(x.mei||[])[slot]===k),curM=(x.mei||[])[slot];
+ if(!own.length&&!curM){toast('銘の文字がまだない。クエストや覇者の塔で手に入る');return;}
+ confirmBox(`${SWM[x.k].n}の銘 ${slot+1}文字目`,`<div class="newg mjpick">${own.filter(k=>k!==curM).map(k=>`<button data-pm="${k}"><b class="mjg">${MJC(k)}</b>${TR[k].n}<small>${TR[k].d}</small></button>`).join('')}${curM?`<button data-pm="">外す<small>いまの「${TR[curM].n}」を外す（無料）</small></button>`:''}</div>`,()=>{},'閉じる');$('cfNo').hidden=true;
+ document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const k=b.dataset.pm;$('cfm').hidden=true;
+  if(!k){x.mei[slot]=null;x.mei=x.mei.filter((v,i)=>v||i<slot);saveInv();renderForge();refreshMenu();toast('銘を外した');return;}
+  confirmBox(`「${MJC(k)}」を刻む？`,`${swName(x)}<br>「${TR[k].n}」${TR[k].d}${curM?`<br><small>いまの「${TR[curM].n}」と入れ替わります</small>`:''}<br>念晶 <span class="gem">${RECOST}</span> を使います（いま ${inv.gems||0}）`,()=>{
+   if((inv.gems||0)<RECOST){toast('念晶が足りません。クエストや覇者の塔で手に入ります');return;}inv.gems-=RECOST;x.mei=x.mei||[];x.mei[slot]=k;if(slot===1&&!x.mei[0]){x.mei=[k];}saveInv();renderForge();refreshMenu();forgeHit();toast(`「${MJC(k)}」を刻んだ`);},'刻む');});}
 $('fHd').addEventListener('click',e=>{const FS=inv.fsort;if(!FS)return;
  if(e.target.closest('#fSortD')){FS.d=-FS.d;saveInv();renderForge();return;}
  const fb=e.target.closest('[data-flt]');if(fb){FS.f=fb.dataset.flt;saveInv();renderForge();return;}
- if(e.target.closest('#fSortK')){confirmBox('並び替え',`<div class="newg">${Object.entries(FSN).map(([k,n])=>`<button data-sk="${k}" class="${FS.k===k?'on':''}">${n}<small>${{str:'レアな部品が上',new:'新しく打った・拾った順',type:fTab==='ha'?'武器の種類ごと':'性格ごと',tr:'性格ごと'}[k]}</small></button>`).join('')}</div><small>装備中と★は いつも上に出ます</small>`,()=>{},'閉じる');$('cfNo').hidden=true;
+ if(e.target.closest('#fSortK')){confirmBox('並び替え',`<div class="newg">${Object.entries(FSN).map(([k,n])=>`<button data-sk="${k}" class="${FS.k===k?'on':''}">${n}<small>${{str:'レアな剣が上',new:'最近手に入れた順',type:'武器の種類ごと'}[k]}</small></button>`).join('')}</div><small>装備中と、持っている剣はいつも上に出ます</small>`,()=>{},'閉じる');$('cfNo').hidden=true;
   document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{FS.k=b.dataset.sk;saveInv();renderForge();$('cfOk').click();});}});
-$('pv').addEventListener('click',()=>{const pb=PVB,b=pb||buildBlade();confirmBox(fTab==='ha'&&fSel!=null?partName(inv.items.find(q=>q.id===fSel)||partOf('ha')):'いまの剣','<canvas class="pvbig" width="900" height="300"></canvas><small>技・性格は右の説明を見てね</small>',()=>{},'閉じる');$('cfNo').hidden=true;
+$('pv').addEventListener('click',()=>{const pb=PVB;const x=fTab==='sw'&&ownSw(fSel)||curSw();confirmBox(swName(x),'<canvas class="pvbig" width="900" height="300"></canvas><small>'+SWM[x.k].lore+'</small>',()=>{},'閉じる');$('cfNo').hidden=true;
  const cvb=document.querySelector('#cfX .pvbig');let run=true;const loop=()=>{if(!run||$('cfm').hidden){run=false;return;}drawPreview(pb,cvb,true);PVB=pb;requestAnimationFrame(loop);};loop();});
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=b.dataset.k;fSel=null;renderForge();});
-$('fList').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;fSel=b.dataset.mg||+b.dataset.id;renderForge();SFX.ui&&SFX.ui();});
+$('fList').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;fSel=b.dataset.mg||b.dataset.mj||b.dataset.sw;renderForge();SFX.ui&&SFX.ui();});
 $('fDet').addEventListener('click',e=>{const hw=e.target.closest('[data-how]');if(hw){showTech(hw.dataset.how);return;}
- if(e.target.closest('#fFav')){const p=inv.items.find(q=>q.id===fSel);if(p){p.fav=!p.fav;saveInv();renderForge();toast(p.fav?'★ お気に入りにした（溶かせなくなります）':'お気に入りを外した');}return;}const tb=e.target.closest('.trc');
- if(tb){const p=inv.items.find(q=>q.id===fSel);if(!p||p.tr===tb.dataset.tr)return;const t=TR[tb.dataset.tr];
-  const cur=trOf(p),k2=tb.dataset.tr;
-  confirmBox(`「${t.n}」に打ち直す？`,`${partName(p)}<br>いま「${cur.n}」${cur.d}<br>→ <b style="color:#ffe27a">「${t.n}」${t.d}</b><br>念晶 <span class="gem">${RECOST}</span> を使います（いま ${inv.gems||0}）`,()=>{
-   if((inv.gems||0)<RECOST){toast('念晶が足りません。クエストで手に入ります');return;}inv.gems-=RECOST;p.tr=k2;saveInv();renderForge();refreshMenu();forgeHit();toast(`「${t.n}」に打ち直した`);},'打ち直す');return;}
- if(e.target.closest('#fMelt')){const p=inv.items.find(q=>q.id===fSel);if(!p||p.fav||Object.values(inv.eq).includes(p.id))return;const m=e.target.closest('#fMelt');
-  confirmBox(partName(p)+'を溶かす？',`性格「${trOf(p).n}」${trOf(p).d}<br>念晶 <span class="gem">+${meltOf(p)}</span> になります。<br><small>溶かした部品は戻りません</small>`,()=>{
-   inv.items=inv.items.filter(q=>q.id!==p.id);inv.gems=(inv.gems||0)+meltOf(p);fSel=null;saveInv();renderForge();forgeHit();toast(`溶かして念晶 +${meltOf(p)}`);},'溶かす');return;}
- if(!e.target.closest('#fEq'))return;if(fTab==='magic')inv.magic=fSel||inv.magic;else{inv.eq[fTab]=fSel;if(fTab==='ha'){const p=inv.items.find(q=>q.id===fSel);if(p)cfg.blade=p.bt;}}saveInv();renderForge();refreshMenu();forgeHit();});
+ const sl=e.target.closest('[data-slot]');if(sl){const x=ownSw(fSel);if(x)pickMei(x,+sl.dataset.slot);return;}
+ if(e.target.closest('#fMjTo')){const x=curSw(),k=fSel;if((x.mei||[]).includes(k)){toast('もう刻んである');return;}fTab='sw';fSel=x.k;renderForge();pickMei(x,(x.mei||[]).length>=2?1:(x.mei||[]).length);return;}
+ if(e.target.closest('#fMake')){const S=SWM[fSel];if(!S||!S.st)return;
+  confirmBox(S.n+'を打つ？',`<div id="cfSw"></div>${BL[S.bt].name}「${BL[S.bt].tech}」${BL[S.bt].sub}<br>念晶 <span class="gem">${NEWCOST}</span> を使います（いま ${inv.gems||0}）`,()=>{if((inv.gems||0)<NEWCOST){toast('念晶が足りません');return;}
+   inv.gems-=NEWCOST;giveSword(S.k);inv.swNew=inv.swNew.filter(k=>k!==S.k);saveInv();renderForge();forgeHit();toast(S.n+'を打った');},'打つ');$('cfSw').appendChild(swordCanvas(S.bt,swLook(S.k)));return;}
+ if(!e.target.closest('#fEq'))return;if(fTab==='magic')inv.magic=fSel||inv.magic;else{const x=ownSw(fSel);if(!x)return;inv.eqS=x.id;cfg.blade=SWM[x.k].bt;}saveInv();renderForge();refreshMenu();forgeHit();});
 document.getElementById('forgeBtn').addEventListener('click',()=>{forgeFrom='menu';forge.hidden=false;renderForge();});
 document.getElementById('fClose').addEventListener('click',()=>{forge.hidden=true;refreshMenu();if(inv){prof().seen=inv.nid;saveInv();}if(forgeFrom==='home'){$('home').hidden=false;refreshHome();}else if(forgeFrom==='result')$('result').hidden=false;});
 
@@ -1175,7 +1198,7 @@ function lookOf0(e){if(e.look&&LOOK[e.look])return LOOK[e.look];if(e.side===0)re
 const INKC='#1a1033';
 // ---------- painted art (made with an image model, cut out offline). Falls back to the drawn shapes until loaded.
 
-const SPR={},PARTS={blade:{},guard:[],grip:[],guardBt:{},gripBt:{}};
+const SPR={},PARTS={blade:{},guard:[],grip:[],guardBt:{},gripBt:{},named:{}};
 function artImg(src,cb){const im=new Image();im.onload=()=>cb(im);im.src=src;return im;}
 function tintCv(im,col,a,mode='source-atop'){const cv2=document.createElement('canvas');cv2.width=im.width;cv2.height=im.height;const g=cv2.getContext('2d');g.drawImage(im,0,0);if(a>0){g.globalCompositeOperation=mode;g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,cv2.width,cv2.height);}return cv2;}
 if(ART_DATA){
@@ -1187,9 +1210,14 @@ if(ART_DATA){
  const RT=[['#000',0],['#9fffb0',.07],['#4a8cff',.15],['#b06aff',.16],['#ffcf4a',.2]];
  const part=(d,cb)=>artImg(d.src,im=>cb({im,d,tint:RT.map(([c2,a])=>tintCv(im,c2,a)),dull:tintCv(im,'#1a1a22',.5)}));
  for(const [bt,L] of Object.entries(ART_DATA.blade||{})){PARTS.blade[bt]=[];L.forEach((d,i)=>part(d,P=>PARTS.blade[bt][i]=P));}
+ for(const [k,d] of Object.entries(ART_DATA.named||{}))artImg(d.src,im=>{PARTS.named[k]={im,d,dull:tintCv(im,'#1a1a22',.62)};for(const q in THUMB)if(q.startsWith('sw:'+k))delete THUMB[q];});
  for(const K of ['guardBt','gripBt'])for(const [bt,L] of Object.entries(ART_DATA[K]||{})){PARTS[K][bt]=[];L.forEach((d,i)=>part(d,P=>PARTS[K][bt][i]=P));}
  (ART_DATA.guard||[]).forEach((d,i)=>part(d,P=>PARTS.guard[i]=P));(ART_DATA.grip||[]).forEach((d,i)=>part(d,P=>PARTS.grip[i]=P));}
-function artSword(len,bw,lk,dull,t){const bt=lk.bt||'uchi',B=PARTS.blade[bt],Gd=(PARTS.guardBt[bt]||[]).length?PARTS.guardBt[bt]:PARTS.guard,Gp=(PARTS.gripBt[bt]||[]).length?PARTS.gripBt[bt]:PARTS.grip;
+function artSword(len,bw,lk,dull,t){if(lk.sw&&PARTS.named[lk.sw]){const N=PARTS.named[lk.sw],d=N.d,sx=len/(d.L||len),u=d.u;
+  if(!dull&&lk.ha>=3){c.shadowColor=RAR[Math.min(4,lk.ha)].col;c.shadowBlur=10;}const ux=d.ux||u;c.drawImage(dull?N.dull:N.im,-d.ox/ux*sx,-d.cy/u,d.w/ux*sx,d.h/u);c.shadowBlur=0;
+  if(!dull){const gp=(((t*.35)%1.6)+1.6)%1.6*len-len*.2;const gg=c.createLinearGradient(gp-12,0,gp+12,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.5,'rgba(255,255,255,.3)');gg.addColorStop(1,'rgba(255,255,255,0)');c.globalCompositeOperation='lighter';c.fillStyle=gg;c.fillRect(Math.max(4,gp-12),-bw*.6,24,bw*1.2);c.globalCompositeOperation='source-over';}
+  return true;}
+ const bt=lk.bt||'uchi',B=PARTS.blade[bt],Gd=(PARTS.guardBt[bt]||[]).length?PARTS.guardBt[bt]:PARTS.guard,Gp=(PARTS.gripBt[bt]||[]).length?PARTS.gripBt[bt]:PARTS.grip;
  if(!B||!B.length||!Gd.length||!Gp.length)return false;const b=B[(lk.hs||0)%B.length],g=Gd[(lk.ts||0)%Gd.length],p=Gp[(lk.ks||0)%Gp.length];if(!b||!g||!p)return false;
  const pick=(P,r)=>dull?P.dull:P.tint[r]||P.im,grip=Math.max(18,len*.22);
  if(!dull&&lk.ha>=3){c.shadowColor=RAR[lk.ha].col;c.shadowBlur=8;}
@@ -1389,6 +1417,10 @@ function katana(len,bw,lk,dull,t,ang){
 }
 // part thumbnails: the real art, cached
 const THUMB={};
+function swThumb(k,dull){const key='sw:'+k+(dull?':d':'');if(THUMB[key])return THUMB[key];const S=SWM[k],lk=swLook(k),len=BL[S.bt].len,bw=S.bt==='rapier'?4.6:S.bt==='katana'?4.4:BL[S.bt].m>1.2?5.6:BL[S.bt].m<.8?4:4.8;
+ const cv2=document.createElement('canvas');cv2.width=cv2.height=128;const g=cv2.getContext('2d'),keep=c;c=g;
+ try{g.translate(64,64);const kk=170/(len+Math.max(18,len*.22));g.rotate(-Math.PI/4);g.scale(kk,kk);g.translate(-len/2+Math.max(18,len*.22)/2,0);katana(len,bw,lk,!!dull,0,0);}catch(e){}finally{c=keep;}
+ const u=cv2.toDataURL();if(PARTS.named&&PARTS.named[k]||!ART_DATA)THUMB[key]=u;return u;}
 function partThumb(p){const key=p.kind+p.id+':'+(p.kind==='ha'?0:partOf('ha')&&partOf('ha').id);if(THUMB[key])return THUMB[key];
  const cv2=document.createElement('canvas');cv2.width=cv2.height=128;const g=cv2.getContext('2d'),keep=c;c=g;
  try{const eqH=partOf('ha'),eqT=partOf('tsuba'),eqK=partOf('tsuka'),h=p.kind==='ha'?p:eqH,tb=p.kind==='tsuba'?p:eqT,tk=p.kind==='tsuka'?p:eqK;
@@ -1643,24 +1675,40 @@ function loadInv(name,adoptOld){SAVEK=SAVE+'.'+name;inv=null;
  inv.items.forEach(p=>{p.main=0;p.af=[];if(p.kind==='ha')p.len=BL[p.bt].len;});
  inv.eq={ha:inv.items[0].id,tsuba:inv.items[1].id,tsuka:inv.items[2].id};}
  if(!inv.v2){for(const q of inv.items){q.main=0;q.af=[];if(!q.tr)q.tr='none';if(q.kind==='ha')q.len=BL[q.bt].len;}inv.v2=1;inv.gems=(inv.gems||0)+20;}
+ try{migrateSwords();}catch(e){console.warn(e);}
  inv.unl=inv.unl||{};inv.mast=inv.mast||{};
  if(!inv.magic)inv.magic='thunder';saveInv();}
 const saveInv=()=>{if(!inv)return;try{localStorage.setItem(SAVEK,JSON.stringify(inv));}catch(e){}};
-const partOf=k=>inv.items.find(p=>p.id===inv.eq[k]);
+const SWD=[{"k":"shirasagi","bt":"uchi","n":"白鷺","r":0,"v":0,"lore":"旅立つ剣士が最初に握る、癖のないまっすぐな剣。","st":1},{"k":"takanoha","bt":"uchi","n":"鷹羽","r":1,"v":1,"lore":"塔の五階を守る者の剣。鍔は鷹の羽を象る。","tw":5},{"k":"shishiou","bt":"uchi","n":"獅子王","r":3,"v":2,"lore":"傭兵ガルドが王家から奪ったという黄金の剣。","q":"2-5"},{"k":"souten","bt":"uchi","n":"蒼天","r":2,"v":3,"lore":"空の色を閉じ込めた水晶が、刀身の溝に眠る。","tw":15},{"k":"seikou","bt":"uchi","n":"聖光","r":4,"v":4,"lore":"剣聖ヴァルトの剣。光の文字が刀身を走る。","q":"5-5"},{"k":"haou","bt":"uchi","n":"覇王","r":4,"v":5,"lore":"覇者の塔の頂に眠る剣。握る者を覇者と呼ぶ。","tw":50},{"k":"gansai","bt":"ooda","n":"岩砕","r":0,"v":0,"lore":"岩をも砕く、飾りのない鉄塊の大剣。","st":1},{"k":"entei","bt":"ooda","n":"炎帝","r":3,"v":1,"lore":"刃が炎のようにうねる。振るうたび火の粉が散る。","tw":20},{"k":"kurogane","bt":"ooda","n":"黒鉄","r":3,"v":2,"lore":"名なき影が振るっていた黒い大剣。紫の紋が脈打つ。","q":"6-5"},{"k":"shinkai","bt":"ooda","n":"深海","r":2,"v":3,"lore":"海の底から引き上げられた大剣。珊瑚が絡みつく。","tw":30},{"k":"kenou","bt":"ooda","n":"剣王","r":4,"v":4,"lore":"剣王ハヤトア・キバの大剣。王冠の鍔に紅玉が光る。","q":"8-4"},{"k":"tsubame","bt":"kod","n":"燕","r":0,"v":0,"lore":"軽く、速い。燕のように飛び込むための短剣。","st":1},{"k":"kagenui","bt":"kod","n":"影縫","r":2,"v":1,"lore":"影刃のリィの短剣。赤い紐は狙った相手の印。","q":"4-5"},{"k":"kiba","bt":"kod","n":"牙","r":1,"v":2,"lore":"獣の牙を削り出した短剣。塔の十階の番人の得物。","tw":10},{"k":"gesshoku","bt":"kod","n":"月蝕","r":3,"v":3,"lore":"三日月の形の短剣。月が欠けるほど輝きを増す。","tw":35},{"k":"shigure","bt":"katana","n":"時雨","r":0,"v":0,"lore":"雨の日に打たれたという、静かな刃文の刀。","st":1},{"k":"oborozuki","bt":"katana","n":"朧月","r":3,"v":1,"lore":"師匠の形見。鍔の月が霞んで見える。","q":"1-5"},{"k":"tenrou","bt":"katana","n":"天狼","r":2,"v":2,"lore":"名なき影が落とした刀。刃文が氷のように青い。","q":"3-5"},{"k":"sakura","bt":"katana","n":"桜吹雪","r":3,"v":3,"lore":"鍔は桜の花。抜けば花びらが舞うという。","tw":25},{"k":"onimaru","bt":"katana","n":"鬼丸","r":4,"v":4,"lore":"鬼を斬ったとも、鬼が打ったとも伝わる紅の刀。","tw":40},{"k":"hoshikuzu","bt":"rapier","n":"星屑","r":0,"v":0,"lore":"細く、まっすぐ。星を突くように構える剣。","st":1},{"k":"barahime","bt":"rapier","n":"薔薇姫","r":3,"v":1,"lore":"海賊剣士ロッカの細剣。茨の柄に薔薇が咲く。","q":"7-2"},{"k":"hyouka","bt":"rapier","n":"氷華","r":2,"v":2,"lore":"氷の亡霊剣が遺した、溶けない氷の細剣。","q":"3-2"},{"k":"raitei","bt":"rapier","n":"雷霆","r":4,"v":3,"lore":"柄は稲妻の形。突けば雷が走る。","tw":45}];
+const SWM=Object.fromEntries(SWD.map(x=>[x.k,x])),STARTER={"uchi": "shirasagi", "ooda": "gansai", "kod": "tsubame", "katana": "shigure", "rapier": "hoshikuzu"};
+const MJO=['swift','eye','heavy','ward','long','light','vein','mage'],MJQ={'1-2':'swift','1-4':'eye','2-2':'heavy','3-3':'ward','4-3':'long','5-3':'light','6-3':'vein','7-4':'mage'},TMJ=[3,8,13,18,23,28,33,38];
+const MJC=k=>TR[k]?TR[k].n[0]:'';
+const ownSw=k=>inv.swords.find(x=>x.k===k);
+function curSw(){return inv.swords.find(x=>x.id===inv.eqS)||inv.swords[0];}
+function giveSword(k){if(!SWM[k]||ownSw(k))return null;const x={id:++inv.nid,k,mei:[]};inv.swords.push(x);(inv.swNew=inv.swNew||[]).push(k);saveInv();return {t:'sw',k};}
+function giveMoji(k){inv.moji=inv.moji||[];if(!TR[k]||inv.moji.includes(k))return null;inv.moji.push(k);(inv.mjNew=inv.mjNew||[]).push(k);saveInv();return {t:'mj',k};}
+function swName(x){const S=SWM[x.k],m=(x.mei||[]).filter(Boolean);return S.n+(m.length?'〔'+m.map(MJC).join('')+'〕':'');}
+function swSrc(S){return S.st?'鍛冶場で打てる（念晶 '+NEWCOST+'）':S.q?'クエスト '+S.q+' をクリア':S.tw?'覇者の塔 '+S.tw+'階を突破':'';}
+function swLook(k){return buildBlade({k,mei:[]}).look;}
+function migrateSwords(){if(inv.swords&&inv.swords.length)return;inv.swords=[];inv.moji=inv.moji||[];
+ const old=(inv.items||[]).filter(p=>p.kind==='ha'),eqh=(inv.items||[]).find(p=>p.id===(inv.eq||{}).ha),bt=(eqh&&eqh.bt)||inv.partner||'uchi';
+ giveSword(STARTER[bt]);for(const b of new Set(old.map(p=>p.bt)))if(STARTER[b])giveSword(STARTER[b]);
+ const trs=new Set((inv.items||[]).map(p=>p.tr).filter(t=>t&&t!=='none'&&TR[t]));for(const t of trs)giveMoji(t);
+ const cs=ownSw(STARTER[bt]);inv.eqS=cs.id;const keep=[eqh,(inv.items||[]).find(p=>p.id===(inv.eq||{}).tsuba)].filter(p=>p&&p.tr&&p.tr!=='none').map(p=>p.tr);cs.mei=[...new Set(keep)].slice(0,2);
+ const extra=(inv.items||[]).filter(p=>!Object.values(inv.eq||{}).includes(p.id)).length;inv.gems=(inv.gems||0)+Math.min(60,extra*2);
+ try{const r=(JSON.parse(localStorage.getItem(SAVEK+'.p')||'null'))||null;}catch(e){}
+ inv.swNew=[];inv.mjNew=[];inv.v3=1;saveInv();}
+function syncRewards(){try{const r=qrec();for(const S of SWD)if(S.q&&r[S.q])giveSword(S.k);for(const [q,m] of Object.entries(MJQ))if(r[q])giveMoji(m);const t=prof().tower||0;for(const S of SWD)if(S.tw&&t>=S.tw)giveSword(S.k);TMJ.forEach((f,i)=>{if(t>=f)giveMoji(MJO[i]);});}catch(e){}}
+const partOf=k=>{if(!inv.swords||!inv.swords.length)return inv.items.find(p=>p.id===inv.eq[k]);const x=curSw(),S=SWM[x.k];return {id:x.id,kind:k,bt:S.bt,rar:S.r,mei:swName(x),sh:S.v,tr:'none',len:BL[S.bt].len};};
 const shOf=p=>p.sh!=null?p.sh:(p.id*7+3)%20;
-function buildBlade(){
- const h=partOf('ha'),t=partOf('tsuba'),k=partOf('tsuka'),B=BL[h.bt];
- const st=mastStage(h.bt);
- const b={...B,bt:h.bt,len:B.len,cut:0,jw:B.jw,ctl:1,fx:{},look:{ha:Math.max(h.rar,st),tsuba:t.rar,tsuka:k.rar,bt:h.bt,hs:shOf(h)%3,ts:shOf(t)%5,ks:shOf(k)}};
- for(const p of [h,t,k]){const f=trOf(p).f;for(const [key,v] of Object.entries(f)){if(key==='len')b.len+=v;else if(key==='jw')b.jw+=v;else b.fx[key]=Math.max(-40,Math.min(40,(b.fx[key]||0)+v));}}
+function buildBlade(sw){const x=sw||curSw(),S=SWM[x.k],B=BL[S.bt],st=mastStage(S.bt);
+ const b={...B,bt:S.bt,len:B.len,cut:0,jw:B.jw,ctl:1,fx:{},look:{ha:Math.max(S.r,st),tsuba:S.r,tsuka:S.r,bt:S.bt,hs:S.v%3,ts:(S.v*2+S.r)%5,ks:(S.v*5+S.r*3)%20,sw:S.k}};
+ for(const m of (x.mei||[])){const f=(TR[m]||TR.none).f;for(const [key,v] of Object.entries(f)){if(key==='len')b.len+=v;else if(key==='jw')b.jw+=v;else b.fx[key]=Math.max(-40,Math.min(40,(b.fx[key]||0)+v));}}
  return b;}
 // 練度: the more you fight with a sword type, the more its steel shines (look only)
 function mastStage(bt){const n=(inv.mast&&inv.mast[bt])||0;return n>=40?4:n>=20?3:n>=10?2:n>=4?1:0;}
 function addMast(bt){inv.mast=inv.mast||{};const was=mastStage(bt);inv.mast[bt]=(inv.mast[bt]||0)+1;if(mastStage(bt)>was)toast(`${BL[bt].name}の練度が上がった。刀身の輝きが変わる`);saveInv();}
-function dropLoot(n,lvl){const out=[];
- for(let i=0;i<n;i++){const ws=RAR.map((r,j)=>r.w*Math.pow(1+lvl*.2,j)),tot=ws.reduce((a,b)=>a+b);let x=lr()*tot,ri=0;while(x>ws[ri]){x-=ws[ri];ri++;}
-  const kind=['ha','tsuba','tsuka'][lr()*3|0];const p=makePart(kind,Math.min(ri,4));inv.items.push(p);out.push(p);}
- saveInv();return out;}
+function dropLoot(n,lvl){return [];}
 let bgTurn=0;const pickTheme=()=>{if(cfg.bg!=='auto')return cfg.bg;const L=BGS.slice(1).map(x=>x[0]);return L[bgTurn++%L.length];};
 function start(){
  setStage(cfg.stage!=='ground');TH=pickTheme();
@@ -1874,7 +1922,7 @@ function point(X,Y,x,y){G.lastScorer=X.side;
  const practice=G.mode!=='match'||G.lvl===0&&Y.side===0;if(G.mode!=='match'){if(Y.side===0)G.stats.taken++;}
  if(!practice)X.score++;
  if(Y.side===0)G.lastTaken=G.t;else if(G.t-(G.lastTaken??-9)<3)G.stats.rage=(G.stats.rage||0)+1;
- if(G.run&&Y.side===0){G.run.lives--;pop('命 −1',W/2,240,'#ff8a96',1);}
+ 
  gain(Y,35);
  pop(practice?'被弾（練習なので数えない）':X.miHit?'見切り一閃':G.rt>DUEL_T?'決着':'一本',200,170,X.side?'#ff8a7a':'#ffe27a',1);if(X.miHit){X.miHit=false;G.slowT=.9;if(X.side===0)G.stats.mikiri=(G.stats.mikiri||0)+1;}SFX.cut();spark(x,y,1);
  G.log.push(['point',X.side]);
@@ -2115,7 +2163,7 @@ const CH1=[
  {k:'spar',mode:'guard',hint:'師匠の打ち込みを構えで受けよ（弾き返してもよい）',goal:S=>S.block+S.just+S.beat>=3,gt:S=>`受け・弾き ${Math.min(3,S.block+S.just+S.beat)}/3`},
  T('師匠','見事。だが早く構えすぎると、念を無駄にする。','当たる寸前に構えれば「見切り」。相手の剣は大きく流れる。','その隙に打ち込め。見切った直後の剣は、軽く振っても一本になる。'),
  {k:'spar',mode:'guard',hint:'当たる寸前に構えて見切れ',goal:S=>S.just>=1,gt:S=>`見切り ${Math.min(1,S.just)}/1`},
- T('師匠','魔力は、受けて、打ち合い、斬られても溜まる。満ちたら指を2度弾け。','もう教えることはない。','麓の村に影が出ておる。行け。','影を斬れば、剣の部品を落とすこともある。拾って剣を鍛えよ。'),
+ T('師匠','魔力は、受けて、打ち合い、斬られても溜まる。満ちたら指を2度弾け。','もう教えることはない。','麓の村に影が出ておる。行け。','影を斬れば、念晶を落とすこともある。強き者を倒せば、その剣を受け継げる。'),
  {k:'walk',waves:[
    [['imp',0],['imp',1.2],['imp',2.4]],
    [['imp',0],['bat',.8],['imp',1.6],['bat',2.4],['imp',3.2]],
@@ -2158,7 +2206,7 @@ QUESTS.push({id:'1-1',ch:1,name:'念の目覚め',d:'師匠のもとで、念で
  QUESTS.push({id:'1-5',ch:1,name:'名なき影',d:'庵を襲った影の剣士。大技「影縫い」の二連撃に気をつけよ。',steps:CHIX['1-5'],stars:[['勝つ',S=>1],['見切り一閃を決める',S=>(S.mikiri||0)>=1],['一本も取られない',S=>G.p[1].score===0]],gem:10});
  // ch2 山寺
  Q('2-1','山道の影獣','師匠を失い、ひとり山を下りる。','ruins',[N('竹林の奥に、師匠を葬った。','「ハヤトアの封印を守れ」――その言葉だけを胸に、ひとり山を下りる。','山道に、影の気配が満ちている。'),WK(WL[0],'影獣を斬れ','飛ぶ影もいる','盾の影は上から斬れ'),T('コハク','ちょっと、そこのあんた！','今の剣さばき、すごいじゃない！')],WS(12),7);
- Q('2-2','鍛冶場を守れ','山寺の鍛冶場に影が迫る。','ruins',[T('コハク','あたしはコハク。山寺の鍛冶屋だよ。','あたし、剣の魂の声が聞こえるの。','……来る！　影がいっぱい！'),WK(WL[1],'鍛冶場を守れ','飛ぶ影に気をつけて','大きな影は構えて受けよ','あと少し！'),T('コハク','助かった！　お礼にあんたの剣、鍛えてあげる。','闇から解き放った剣の魂は「念晶」になるの。','持ってきてくれたら、炉で部品に鍛えるよ！')],WS(16),8);
+ Q('2-2','鍛冶場を守れ','山寺の鍛冶場に影が迫る。','ruins',[T('コハク','あたしはコハク。山寺の鍛冶屋だよ。','あたし、剣の魂の声が聞こえるの。','……来る！　影がいっぱい！'),WK(WL[1],'鍛冶場を守れ','飛ぶ影に気をつけて','大きな影は構えて受けよ','あと少し！'),T('コハク','助かった！　お礼にあんたの剣、鍛えてあげる。','闇から解き放った剣の魂は「念晶」になるの。','念晶があれば、剣に「銘」を刻んであげる！')],WS(16),8);
  Q('2-3','破戒僧ドウカイ','闇の念に呑まれた山寺の和尚。大剣で構えごと叩き割る。','ruins',[T('コハク','大変！　お寺のほうから、怒鳴り声が……！','和尚さまが……闇の念に呑まれてる！'),T('ドウカイ','怒りこそ力よ……。','小僧、わしの剣を受けてみよ！'),D(1,'monk','破戒僧ドウカイ',{bt:'ooda'}),T('ドウカイ','……わしは、何を……。','名なき影が、封印の在処を探しておった。','第一の封印は……北の雪山じゃ。')],DS(1),8);
  Q('2-4','泣く大剣','寺の奥で、大きな剣が泣いている。','ruins',[T('コハク','寺の奥で、大きな剣が泣いてる……。','ずっと、ずっと怒ってるの。'),D(1,'specter','亡霊の大剣',{bt:'ooda',magic:null}),T('コハク','……解き放たれたね。','ねえ、あたしも一緒に行く！　鍛冶道具なら背負えるから！')],DS(2),9);
  Q('2-5','傭兵ガルド','峠をふさぐ傭兵。奥義「剛断」は構えを砕く。見切れば崩せる。','ruins',[T('コハク','この峠を越えれば、北の雪山だよ。','……誰か、道をふさいでる。'),T('ガルド','この峠は通さん。','雇い主は……闇の剣王さまだ。'),D(2,'merc','傭兵ガルド'),T('ガルド','チッ……強えな。','剣王の軍は、雪山の封印へ向かったぜ。')],DS(2),12);
@@ -2201,52 +2249,56 @@ QUESTS.push({id:'1-1',ch:1,name:'念の目覚め',d:'師匠のもとで、念で
   light:[T('コハク','だめ……！　怒りで斬ったら、あんたも……！'),N('あなたは剣を下ろし、静かに念を澄ませた。','剣王の体から、千年分の怒りが「牙の影」となって抜け出す。'),D(5,'self','牙の影',{bt:'ooda',magic:'thunder',win:3,oogi:5}),T('ハヤトア','……ありがとう。千年ぶりに、静かだ。','私の剣を、君に。'),T('コハク','帰ろう。師匠のところへ。'),N('――光の章　完')],
   dark:[N('怒りのままに、剣を振り上げた。'),T('師匠の幻','……そこまでだ、弟子よ。','怒りのままに斬れば、お前が次のキバになる。','最後の稽古をつけてやろう。'),D(5,'phantom','師匠の幻',{bt:'uchi',magic:'ward',win:3,oogi:4}),T('師匠の幻','……それでよい。怒りを、手放せ。','念は、静けさの中に……。'),N('師匠の幻は、笑って消えた。','――闇の章　完')]}});
 }
-const CHN={1:'1章 竹林の庵',2:'2章 山寺',3:'3章 雪山',4:'4章 城塞都市',5:'5章 闘技場',6:'6章 砂漠の遺跡',7:'7章 封印の海',8:'8章 闇の城',9:'試練の塔'};
+const CHN={1:'1章 竹林の庵',2:'2章 山寺',3:'3章 雪山',4:'4章 城塞都市',5:'5章 闘技場',6:'6章 砂漠の遺跡',7:'7章 封印の海',8:'8章 闇の城',9:'覇者の塔'};
 function qrec(){const P=prof();return P.q||(P.q={});}
 function qOpen(i){return i===0||!!qrec()[QUESTS[i-1].id];}
 function nextQuest(){const r=qrec();const i=QUESTS.findIndex((q,k)=>qOpen(k)&&!r[q.id]);return i<0?QUESTS.length-1:i;}
-let qSel=0,qCh=1;
+let qSel=0,qCh=1,tSel=null;
 function openQuest(){hideAll();$('quest').hidden=false;qSel=nextQuest();qCh=QUESTS[qSel].ch;renderQuest();}
 function renderQuest(){const r=qrec();$('qGem').textContent=inv.gems||0;
  $('qCh').innerHTML=Object.entries(CHN).map(([k,n])=>`<button data-ch="${k}" class="${qCh==k?'on':''}">${n.replace(' ','<br>')}</button>`).join('');
  $('qList').innerHTML=QUESTS.map((q,i)=>q.ch!=qCh?'':`<button class="qrow ${qSel===i?'on':''} ${qOpen(i)?'':'lock'} ${qOpen(i)&&!r[q.id]?'new':''}" data-i="${i}"><span class="no">${q.id}</span><span><b>${q.name}</b><small>${q.steps?{'1-1':'修行','1-2':'修行','1-3':'討伐','1-5':'ボス'}[q.id]:q.branch?'終章':q.L&&q.L.some(x=>x.k==='walk')?'討伐':q.L&&q.L.some(x=>x.k==='duel'&&(x.win||2)>=3)?'ボス':'決闘'}</small></span><span class="sts">${'★'.repeat(r[q.id]||0)}<i>${'★'.repeat(3-(r[q.id]||0))}</i></span></button>`).join('');
- if(qCh==9){const best=prof().tower||0;$('qList').innerHTML=[0,1,2,3,4].map(f=>`<div class="qrow ${f<best?'':'lock'}" style="pointer-events:none"><span class="no">${f+1}階</span><span><b>${LOOK[['apprentice','ronin','merc','assassin','saint'][f]].name}</b><small>${LV[f].name}・2本先取</small></span><span class="sts">${f<best?'★':''}</span></div>`).join('');
-  $('qDet').innerHTML=`<h3>試練の塔</h3><div class="qd">5人を続けて倒せ。命は3つ、斬られるたびに1つ減る。<br>1人倒すごとに「祝福」を3つから1つ選び、その場で強くなる。毎回ちがう剣ができあがる。</div><div class="qr"><span class="gem"><i></i>1階ごと 3</span><span class="gem"><i></i>制覇 +20</span><span>最高 ${best}階</span></div><button class="primary" id="qRun">挑む</button>`;return;}
+ if(qCh==9){const best=prof().tower||0,nx=Math.min(50,best+1);if(tSel==null)tSel=nx;
+  $('qList').innerHTML=Array.from({length:50},(_,i)=>50-i).map(f=>{const D=floorDef(f),done=f<=best,op=f<=nx;const rw=D.sw?'剣':D.mj?'銘':'';
+   return `<button class="qrow tw ${tSel===f?'on':''} ${op?'':'lock'} ${f===nx&&!done?'new':''} ${D.boss?'boss':''}" data-f="${f}"><span class="no">${f}階</span><span><b>${D.boss?'守護者 ':''}${LOOK[D.look].name}</b><small>${BL[D.bt].name}・${LV[D.lvl].name}${D.rule?'・'+TRULE[D.rule]:''}</small></span><span class="sts">${done?'★':''}${rw?`<em class="rw">${rw}</em>`:''}</span></button>`;}).join('');
+  const D=floorDef(tSel),op=tSel<=nx,done=tSel<=best,S=D.sw&&SWM[D.sw];
+  $('qDet').innerHTML=`<h3>覇者の塔　${tSel}階</h3><div class="qd">${D.boss?'<b style="color:#ff9a6a">守護者の階。</b>':''}${LOOK[D.look].name}（${BL[D.bt].name}）・${LV[D.lvl].name}　${D.win}本先取${D.rule?`<br><b style="color:#ffe27a">掟：${TRULE[D.rule]}</b> ${TRULED[D.rule]}`:''}<br><small>突破した階はいつでも挑み直せる。</small></div>`+
+   (S?`<div class="twsw"><img src="${swThumb(S.k,!ownSw(S.k))}" alt=""><span><b style="color:${RAR[S.r].col}">${S.n}</b>（${BL[S.bt].name}）<br><small>${done?'手に入れた':'突破すると手に入る'}</small></span></div>`:'')+
+   (D.mj?`<div class="twsw"><span class="mjg" style="color:#ffd24a;-webkit-text-stroke:1px #3a2a14">${(inv.moji||[]).includes(D.mj)?MJC(D.mj):'？'}</span><span><b>銘の文字</b><br><small>${(inv.moji||[]).includes(D.mj)?'手に入れた':'突破すると手に入る'}</small></span></div>`:'')+
+   (setTimeout(()=>{const o=$('qList').querySelector('.qrow.on');if(o&&!o.dataset.sc){o.dataset.sc=1;o.scrollIntoView({block:'center'});}},0),'')+`<div class="qr"><span class="gem"><i></i>初突破 ${towerGem(tSel)}</span><span>最高 ${best}階</span></div><button class="primary" id="qRun" ${op?'':'disabled'}>${op?(done?'挑み直す':'挑む'):'下の階を突破'}</button>`;return;}
  const q=QUESTS[qSel],got=r[q.id]||0,open=qOpen(qSel),K=kokoro(),kf=(K.sei+1)/(K.sei+K.ika+2);
  $('qDet').innerHTML=`<div class="kk"><span>静</span><i><u style="width:${kf*100}%"></u></i><span>怒</span></div><h3>${q.id}　${q.name}</h3><div class="qd">${q.d}</div><div class="qs">${q.stars.map((st,k)=>`<div><span class="${k<got?'ok':''}">${k<got?'★':'☆'}</span>${st[0]}</div>`).join('')}</div>
-  <div class="qr"><span class="gem"><i></i>初回 ${q.gem}</span><span class="gem"><i></i>★1つごと 2</span><span>部品</span></div>
+  <div class="qr"><span class="gem"><i></i>初回 ${q.gem}</span><span class="gem"><i></i>★1つごと 2</span>${(()=>{const S=SWD.find(S=>S.q===q.id),m=MJQ[q.id];return (S?`<span class="qrw">剣「${ownSw(S.k)?S.n:'？？'}」</span>`:'')+(m?`<span class="qrw">銘「${(inv.moji||[]).includes(m)?MJC(m):'？'}」</span>`:'');})()}</div>
   <button class="primary" id="qGo" ${open?'':'disabled'}>${open?'出撃':'前のクエストをクリア'}</button>`;}
 $('qCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qCh=+b.dataset.ch;const i=QUESTS.findIndex(q=>q.ch===qCh);if(i>=0)qSel=i;renderQuest();});
-$('qList').addEventListener('click',e=>{const b=e.target.closest('.qrow');if(!b)return;qSel=+b.dataset.i;renderQuest();});
-$('qDet').addEventListener('click',e=>{if(e.target.closest('#qGo'))startQuest(qSel);if(e.target.closest('#qRun'))startRun();});
+$('qList').addEventListener('click',e=>{const b=e.target.closest('.qrow');if(!b)return;if(b.dataset.f){tSel=+b.dataset.f;renderQuest();return;}qSel=+b.dataset.i;renderQuest();});
+$('qDet').addEventListener('click',e=>{if(e.target.closest('#qGo'))startQuest(qSel);if(e.target.closest('#qRun')&&tSel<=Math.min(50,(prof().tower||0)+1))towerFight(tSel);});
 $('qBack').addEventListener('click',()=>goHome());
 function startQuest(i){const q=QUESTS[i];$('quest').hidden=true;
  if(q.L||q.branch){const K=kokoro(),L=q.branch?(K.ika>K.sei?q.branch.dark:q.branch.light):q.L;ST={i:-1,L:[{k:'scene',scene:'none'},...L,{k:'end'}],loot:[],q};baseG('none');TH=q.bg||'ruins';ST.bg=TH;G.quest=q;nextStep();if(q.bg)TH=q.bg;return;}
  if(q.cpu!=null){cfg.lvl=q.cpu;cfg.mode='match';const keep=cfg.bg;if(q.bg)cfg.bg=q.bg;showVS(()=>{start();G.quest=q;G.foeName=q.foe;cfg.bg=keep;},q.foe);return;}
  ST={i:q.steps[0]-1,end:q.steps[1],loot:[],q};baseG(q.pre||(CH1[q.steps[0]].k==='scene'?'none':'master'));G.quest=q;nextStep();}
-// ---------- 試練の塔: roguelite run. Blessings stack on your blade for the whole run.
-const BLESS=[
- {k:'len',n:'長き刃',d:'刀身が14長くなる',f:b=>{b.len+=14;}},
- {k:'cut',n:'鋭き刃',d:'一本に要る速さ −12%',f:b=>{b.cut=(b.cut||0)+.12;}},
- {k:'jw',n:'見切りの眼',d:'見切りの猶予 +0.05秒',f:b=>{b.jw+=.05;}},
- {k:'guard',n:'堅き構え',d:'構えの念の消費 −30%',f:b=>{b.fx.guardCost=Math.min(.6,(b.fx.guardCost||0)+.3);}},
- {k:'ctl',n:'迅き剣',d:'剣の追従 +15%',f:b=>{b.ctl+=.15;}},
- {k:'gem',n:'魔力の泉',d:'毎試合、魔力60から始まる',f:null},
- {k:'life',n:'命の欠片',d:'命 +1',f:null}];
+// ---------- 覇者の塔: 50 floors, progress is kept. Every 5th floor a sword, some floors a 銘 glyph, every 10th a guardian.
+const TFOE=['apprentice','ronin','merc','monk','guard','assassin','pirate','knight','specter','saint','self','phantom'];
+const TRULE={nomagic:'魔法封じ',ippon:'一本勝負',boss:'守護者'},TRULED={nomagic:'どちらも魔法を使えない',ippon:'一本取った方が勝ち',boss:'3本先取・相手が手強い'};
+function floorDef(f){const lvl=f<=4?1:f<=12?2:f<=24?3:f<=37?4:5,boss=f%10===0,rule=boss?'boss':f%10===7?'nomagic':f%10===4?'ippon':'';
+ const sw=(SWD.find(S=>S.tw===f)||{}).k||null,mi=TMJ.indexOf(f),fs=TFOE.filter(k=>LOOK[k]),look=f===50?'king':boss?['ronin','knight','assassin','saint','specter'][(f/10|0)%5]:fs[(f*5+2)%fs.length];
+ return {f,lvl,boss,rule,bt:sw?SWM[sw].bt:BTS[(f*3+1)%BTS.length],look:LOOK[look]?look:'ronin',win:rule==='ippon'?1:boss?3:2,sw,mj:mi>=0?MJO[mi]:null};}
+const towerGem=f=>3+(f/5|0)+(f%10===0?10:0);
 let RUN=null;
-function startRun(){RUN={floor:0,lives:3,bl:[]};runFight();}
-function runFight(){$('quest').hidden=true;cfg.lvl=RUN.floor;cfg.mode='match';
- showVS(()=>{start();G.run=RUN;G.win=2;G.foeName=LOOK[['apprentice','ronin','merc','assassin','saint'][RUN.floor]].name;const b={...G.p[0].sw.b,fx:{...G.p[0].sw.b.fx}};for(const k of RUN.bl){const B=BLESS.find(x=>x.k===k);B&&B.f&&B.f(b);}G.p[0].sw.b=b;if(RUN.bl.includes('gem'))G.p[0].gauge=60;},(RUN.floor+1)+'階 '+LOOK[['apprentice','ronin','merc','assassin','saint'][RUN.floor]].name);}
-function runEnd(win){G.paused=true;const P=prof();
- if(win){RUN.floor++;P.tower=Math.max(P.tower||0,RUN.floor);
-  if(RUN.floor>=5){const gems=15+20;inv.gems=(inv.gems||0)+gems;saveInv();showResult({ban:'塔 制覇！',cls:'win',sub:'5人を勝ち抜いた。祝福：'+RUN.bl.map(k=>BLESS.find(x=>x.k===k).n).join('・'),stars:3,gems,stats:[['残った命',RUN.lives]],xp:300,drops:dropLoot(3,4),again:startRun,againT:'もう一度挑む'});return;}
-  // pick one of three blessings
-  const pool=BLESS.filter(b=>b.k==='life'||!RUN.bl.includes(b.k)).sort(()=>Math.random()-.5).slice(0,3);
-  const o=document.createElement('div');o.className='bless';o.innerHTML=`<h1>祝福をえらべ</h1><p>${RUN.floor}階 突破・命 ${'♥'.repeat(RUN.lives)}</p><div class="bl3">${pool.map(b=>`<button data-k="${b.k}"><b>${b.n}</b><small>${b.d}</small></button>`).join('')}</div>`;
-  document.getElementById('wrap').appendChild(o);SFX.parry();
-  o.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const k=bt.dataset.k;if(k==='life')RUN.lives++;else RUN.bl.push(k);o.remove();SFX.ui();runFight();});return;}
- const gems=RUN.floor*3;inv.gems=(inv.gems||0)+gems;saveInv();
- showResult({ban:'力尽きた',cls:'lose',sub:`試練の塔 ${RUN.floor}階まで突破`,stars:null,gems,stats:[['突破',RUN.floor+'階'],['祝福',RUN.bl.length]],xp:30+RUN.floor*30,drops:dropLoot(Math.max(1,RUN.floor),RUN.floor),again:startRun,againT:'もう一度挑む'});}
+function startRun(){towerFight(Math.min(50,(prof().tower||0)+1));}
+function towerFight(f){const D=floorDef(f);hideAll();cfg.lvl=D.lvl;cfg.mode='match';
+ const nm=(D.boss?'守護者 ':'')+LOOK[D.look].name;RUN={f,D};
+ showVS(()=>{start();G.run={f,D,lives:1e9,floor:f-1};G.win=D.win;G.foeName=nm;
+  const e=mkSide(1,D.bt);e.look=D.look;e.magic=D.rule==='nomagic'?null:CPU_MAGIC[D.lvl];const lk=D.sw?swLook(D.sw):{...G.p[1].sw.b.look,bt:D.bt};e.sw.b={...e.sw.b,look:lk};G.p[1]=e;
+  if(D.rule==='nomagic')G.p[0].magic=null;
+  G.L=D.boss||f>40?{...LV[D.lvl],opp:Math.min(.96,(LV[D.lvl].opp||.6)+(D.boss?.06:0)+Math.max(0,f-40)*.006)}:LV[D.lvl];
+  resetRound();},nm,BL[D.bt].name+(D.rule?'・'+TRULE[D.rule]:''));}
+function runEnd(win){G.paused=true;const P=prof(),f=RUN.f,D=RUN.D,first=win&&f>(P.tower||0);
+ if(win)P.tower=Math.max(P.tower||0,f);const gems=first?towerGem(f):win?1:0;inv.gems=(inv.gems||0)+gems;const drops=[];
+ if(win){if(D.sw){const g=giveSword(D.sw);g&&drops.push(g);}if(D.mj){const g=giveMoji(D.mj);g&&drops.push(g);}}saveInv();
+ showResult({ban:win?(f>=50?'覇者の塔 制覇！':f+'階 突破！'):'敗北…',cls:win?'win':'lose',sub:`覇者の塔 ${f}階　${(D.boss?'守護者 ':'')+LOOK[D.look].name}`,stars:null,gems,stats:[['最高',(P.tower||0)+'階'],['念晶','+'+gems],['見切り',G.stats.just||0]],xp:win?40+f*8:20,drops,
+  ...(win&&f<50?{again:()=>towerFight(f+1),againT:'次へ '+(f+1)+'階'}:{again:()=>towerFight(f),againT:'もう一度'})});}
 function kokoro(){const P=prof();return P.ko||(P.ko={sei:0,ika:0});}
 function questClear(win){if(win)dailyAdd('q',1);try{dailyAdd('j',(G.stats&&G.stats.just)||0);}catch(e){}if(win&&G&&!G.mastDone&&G.p&&G.p[0]){G.mastDone=1;try{addMast(G.p[0].sw.bt);}catch(e){}}const q=G.quest||ST&&ST.q;if(!q)return false;G.paused=true;
  {const K=kokoro(),S=G.stats;K.sei+=(S.just||0)*2+(S.block||0)+(S.mikiri||0)*3;K.ika+=(S.magic||0)*3+(S.whiff||0)+(S.rage||0)*3+(S.beat||0)*.5;}
@@ -2254,7 +2306,7 @@ function questClear(win){if(win)dailyAdd('q',1);try{dailyAdd('j',(G.stats&&G.sta
  // stars count in order: ★1 clear, ★2 and ★3 only if the earlier ones are met
  const first=win&&!before,newStars=Math.max(0,n-before),gems=(first?q.gem:win?1:0)+newStars*2;
  if(win)r[q.id]=Math.max(before,n);inv.gems=(inv.gems||0)+gems;saveInv();
- const loot=(G.story&&ST&&ST.loot||[]).concat(dropLoot(win?2:1,q.ch+1));
+ const loot=(G.story&&ST&&ST.loot||[]).filter(x=>x&&x.t);if(win){const S=SWD.find(S=>S.q===q.id);if(S){const g=giveSword(S.k);g&&loot.push(g);}if(MJQ[q.id]){const g=giveMoji(MJQ[q.id]);g&&loot.push(g);}}
  const nx=QUESTS.findIndex(x=>x===q)+1;
  showResult({ban:win?'クリア！':'失敗…',cls:win?'win':'lose',sub:`${q.id}　${q.name}`,stars:win?n:null,gems,stats:[['見切り',S.just],['弾き飛ばし',S.beat]],xp:win?80+q.ch*40:20,drops:loot,
   ...(win&&QUESTS[nx]?{again:()=>{startQuest(nx);},againT:'次へ '+QUESTS[nx].id}:{again:()=>startQuest(QUESTS.indexOf(q)),againT:'もう一度'})});
@@ -2276,12 +2328,12 @@ const BTINFO={uchi:['返し斬り','見切りの受付が長い。見切った�
  kod:['二の太刀','受けた直後と弾いた直後、二撃目が速く鋭くなる。弾かれやすい。','手数型'],
  katana:['納刀・居合','剣を腰で止めると納刀。払って抜けば抜き打ち。相手の攻撃に合わせて抜けば「居合返し」。納刀中は構えられず、遅れれば斬られる。','上級者向け'],
  rapier:['溜め突き','構えても受けはできない。代わりに突きを溜め、踏み込んで大きく間合いを伸ばす。突きは軽くても一本。横払いは一本になりにくい。','攻め特化']};
-function partnerSet(bt){let h=inv.items.find(p=>p.kind==='ha'&&p.bt===bt);if(!h){h=makePart('ha',0,bt,'none');inv.items.push(h);}inv.eq.ha=h.id;cfg.blade=bt;inv.partner=bt;saveInv();}
+function partnerSet(bt){giveSword(STARTER[bt]);const x=ownSw(STARTER[bt]);inv.eqS=x.id;inv.swNew=(inv.swNew||[]).filter(k=>k!==x.k);cfg.blade=bt;inv.partner=bt;saveInv();}
 let cfmOk=null;
 function confirmBox(title,html,ok,okT){$('cfNo').hidden=false;$('cfT').textContent=title;$('cfX').innerHTML=html;$('cfOk').textContent=okT||'決める';cfmOk=ok;$('cfm').hidden=false;try{SFX.ui&&SFX.ui();}catch(e){}}
 $('cfNo').addEventListener('click',()=>{$('cfm').hidden=true;cfmOk=null;});
 $('cfOk').addEventListener('click',()=>{$('cfm').hidden=true;const f=cfmOk;cfmOk=null;f&&f();});
-function swordCanvas(bt,lk){const cv=document.createElement('canvas');cv.width=360;cv.height=90;const pc=cv.getContext('2d'),keep=c;c=pc;try{pc.setTransform(2,0,0,2,0,0);const L=BL[bt].len*.85;pc.translate(90-L*.42,24);pc.scale(.85,.85);katana(BL[bt].len,bt==='rapier'?4.6:bt==='katana'?4.4:BL[bt].m>1.2?5.6:BL[bt].m<.8?4:4.8,lk||{ha:1,tsuba:1,tsuka:1,bt,hs:0,ts:1,ks:2},false,0,0);}catch(e){}finally{c=keep;}return cv;}
+function swordCanvas(bt,lk){const cv=document.createElement('canvas');cv.width=360;cv.height=90;const pc=cv.getContext('2d'),keep=c;c=pc;try{pc.setTransform(2,0,0,2,0,0);const L=BL[bt].len*.85;pc.translate(90-L*.42,24);pc.scale(.85,.85);katana(BL[bt].len,bt==='rapier'?4.6:bt==='katana'?4.4:BL[bt].m>1.2?5.6:BL[bt].m<.8?4:4.8,lk||swLook(STARTER[bt]),false,0,0);}catch(e){}finally{c=keep;}return cv;}
 function openPick(){const el=$('pick');el.hidden=false;
  el.querySelector('.pcards').innerHTML=BTS.map(bt=>`<button class="pcard" data-bt="${bt}"><canvas width="360" height="90"></canvas><b>${BL[bt].name}</b><em>技「${BTINFO[bt][0]}」</em><span>${BTINFO[bt][1]}</span><small>${BTINFO[bt][2]}</small></button>`).join('');
  el.querySelectorAll('.pcard').forEach(b=>{const cv=b.querySelector('canvas'),pc=cv.getContext('2d'),bt=b.dataset.bt,keep=c;c=pc;try{pc.setTransform(2,0,0,2,0,0);const L=BL[bt].len*.85;pc.translate(90-L*.42,24);pc.scale(.85,.85);katana(BL[bt].len,bt==='rapier'?4.6:bt==='katana'?4.4:BL[bt].m>1.2?5.6:BL[bt].m<.8?4:4.8,{ha:1,tsuba:1,tsuka:1,bt,hs:0,ts:1,ks:2},false,0,0);}catch(e){}finally{c=keep;}});}
@@ -2320,7 +2372,7 @@ function finishStory(){
  const got=dropLoot(3,3);ST.loot.push(...got);
  try{localStorage.setItem('nenken.story.'+USER,'1');}catch(e){}
  G.paused=true;
- showResult({ban:'1章 クリア',cls:'win',sub:'影の剣士を退けた。影は魔王の城から来ている――。（2章へ続く）',stats:[['手に入れた部品',ST.loot.length+'個'],['ジャスト受け',G.stats.just]],xp:300,drops:ST.loot,
+ showResult({ban:'1章 クリア',cls:'win',sub:'影の剣士を退けた。影は魔王の城から来ている――。（2章へ続く）',stats:[['ジャスト受け',G.stats.just]],xp:300,drops:ST.loot,
   again:()=>{goHome();openSetup('cpu');},againT:'CPUと対戦する'});
 }
 // returns true when the story handled this frame on its own (talk, solo drills, the walk)
@@ -2396,7 +2448,7 @@ function kill(e){const Wk=G.W;e.dead=1;gain(G.p[0],7);Wk.kills++;Wk.combo++;Wk.c
  for(let i=0;i<3;i++)spark(e.x+(Math.random()-.5)*20,e.y+(Math.random()-.5)*20,0);
  pop(Wk.combo>1?Wk.combo+'連斬':'斬',e.x,e.y-30,Wk.combo>2?'#ffe27a':'#fff',Wk.combo>2?1:0);
  const ch={imp:.12,bat:.12,shield:.25,brute:.7}[e.type];
- if(Math.random()<ch){const p=dropLoot(1,1)[0];ST.loot.push(p);pop(RAR[p.rar].n+' '+partName(p),e.x,e.y-56,RAR[p.rar].col);snd(1500,.25,.08);}}
+ if(Math.random()<ch){inv.gems=(inv.gems||0)+1;saveInv();pop('念晶 +1',e.x,e.y-56,'#7ff0e0');snd(1500,.25,.08);}}
 function hurtP(n,e){const Wk=G.W,P=G.p[0];e.kb=160;e.wind=0;if(Wk.hurt>0)return;
  if(Wk.shield){Wk.shield=0;P.wardT=0;pop('念の盾',P.bx,FLOOR-90,'#bfe3ff');clang(1);Wk.hurt=.5;return;}
  Wk.hp=Math.max(0,Wk.hp-n);Wk.hurt=.8;P.hurtT=.8;P.hitT=.2;G.shake=7;G.flash=.12;buzz(50);SFX.hurt();Wk.combo=0;
@@ -2445,7 +2497,7 @@ function drawStoryHUD(t){
  const P=G.p[0];c.textAlign='left';c.font='700 14px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.fillStyle='rgba(255,255,255,.9)';c.fillText((USER||'あなた')+'　'+P.sw.b.name,16,26);
  if(!G.p[1].gone){c.textAlign='right';c.fillText(G.foeName,W-16,26);}
  if(G.kind==='walk'){const Wk=G.W;for(let i=0;i<5;i++){c.fillStyle=i<Wk.hp?'#ff8a7a':'rgba(255,255,255,.18)';c.beginPath();c.arc(22+i*16,44,5,0,7);c.fill();}
-  c.textAlign='right';c.fillStyle='#d8d2c8';c.fillText(`斬った影 ${Wk.kills}　部品 ${ST.loot.length}`,W-16,44);
+  c.textAlign='right';c.fillStyle='#d8d2c8';c.fillText(`斬った影 ${Wk.kills}`,W-16,44);
   c.fillStyle='rgba(255,255,255,.12)';c.fillRect(16,54,100,4);c.fillStyle=WD.fa.side[0].glow;c.fillRect(16,54,P.nen,4);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(16,61,100,4);c.fillStyle=P.gauge>=100?'#ffd25a':'rgba(255,210,90,.6)';c.fillRect(16,61,P.gauge,4);}
  storyPad(t);return true;}
 function hudBar(x,y,wd,h,v,col,right,back='rgba(0,0,0,.45)'){c.fillStyle=back;c.fillRect(x-1,y-1,wd+2,h+2);const f=clamp(v,0,1)*wd;c.fillStyle=col;c.fillRect(right?x+wd-f:x,y,f,h);}
@@ -2465,7 +2517,7 @@ function drawHUD(t,w,P){
   c.font='800 11px '+UIF;c.fillStyle=full?'#ffe27a':'#e8e0cc';const sub=full&&e.side===0&&G.kind!=='watch'?mg.name+'：2回タップ！':blades[e.side]+(e.magic?'・'+mg.name:'');outline(sub,nx,42,'#000',3);c.fillText(sub,nx,42);
  }
  if(G.mode==='match'){const cy=62;
-  const NW=G.win||3;if(G.run){c.font='900 12px '+UIF;c.textAlign='center';c.fillStyle='#ff8a96';const lv='♥'.repeat(Math.max(0,G.run.lives));outline(lv,W/2,88,'#1a1033',4);c.fillText(lv,W/2,88);c.fillStyle='#fff';const fl='塔 '+(G.run.floor+1)+'/5階';outline(fl,W/2,104,'#1a1033',4);c.fillText(fl,W/2,104);}
+  const NW=G.win||3;if(G.run){c.font='900 12px '+UIF;c.textAlign='center';c.fillStyle='#ff8a96';c.fillStyle='#fff';const fl='覇者の塔 '+G.run.f+'階';outline(fl,W/2,104,'#1a1033',4);c.fillText(fl,W/2,104);}
   for(const e of G.p)for(let i=0;i<NW;i++){const x=e.side?W/2+24+i*17:W/2-24-i*17,on=i<e.score;c.fillStyle=on?w.side[e.side].glow:'rgba(0,0,0,.5)';c.beginPath();c.arc(x,cy,6,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();}
   // round clock: fills toward 決着の刻, then turns red
   if(G.phase==='live'||G.phase==='point'){const k=clamp((G.rt||0)/DUEL_T,0,1),k2=clamp(((G.rt||0)-DUEL_T)/(ROUND_T-DUEL_T),0,1);
@@ -2690,7 +2742,7 @@ function frame(ms){const t=ms/1000,dt=Math.min(.033,t-last||.016);last=t;
  draw(t);if(!$('home').hidden)drawHome(t);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 showTitle();
-window.__dbg={showResult,showEnd,goHome,pauseGame,prof,cast,MAGIC,login:async(n,p)=>{$('tName').value=n;$('tPin').value=p;await login();},get FL(){return FLOOR},step,get G(){return G},get ST(){return ST},fighter,LOOK,startStory,nextStep,startQuest,openQuest,QUESTS,startRun,get RUN(){return RUN},advanceTalk,CH1,start,cfg,input,tip,get inv(){return inv},dropLoot,buildBlade,renderForge};
+window.__dbg={towerFight,runEnd,floorDef,giveSword,giveMoji,swThumb,questClear,showResult,showEnd,goHome,pauseGame,prof,cast,MAGIC,login:async(n,p)=>{$('tName').value=n;$('tPin').value=p;await login();},get FL(){return FLOOR},step,get G(){return G},get ST(){return ST},fighter,LOOK,startStory,nextStep,startQuest,openQuest,QUESTS,startRun,get RUN(){return RUN},advanceTalk,CH1,start,cfg,input,tip,get inv(){return inv},dropLoot,buildBlade,renderForge};
 }
 
 // ---- Japanese phrase breaks: lets lines wrap between phrases, never inside a word
