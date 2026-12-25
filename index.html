@@ -461,7 +461,6 @@ div.qrow{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shad
 <div id="settings" class="screen dim" hidden>
 <div class="box">
 <div class="bar"><button id="setClose" class="back" aria-label="戻る">‹</button><h1>設定</h1><span></span></div>
-<h2>操作</h2><div class="opts l2" id="o-ctl"></div>
 <h2>効果音</h2><div class="opts l4" id="o-vol"></div>
 <h2>BGM</h2><div class="opts l4" id="o-bgm"></div>
 <h2>いつもの背景</h2><div class="opts l5" id="o-bg2"></div>
@@ -561,7 +560,11 @@ const toScr=(x,y)=>[(x-W/2)*CAM.k+W/2,(y-camY())*CAM.k];
 function camOn(){c.translate(W/2,-camY()*CAM.k);c.scale(CAM.k,CAM.k);c.translate(-W/2,0);
  const z=G&&G.zoom;if(z&&z.t>0){z.t-=1/60;const k=Math.sin(Math.min(1,z.t/.9)*Math.PI)*.14;const fx=z.x,fy=z.y;c.translate(fx,fy);c.scale(1+k,1+k);c.translate(-fx,-fy);}}
 const cv=document.getElementById('cv');let c=cv.getContext('2d');c.scale(2,2);
-const BL={uchi:{name:'ロングソード',sub:'受けやすい',len:92,m:1,sp:'',jw:.22},ooda:{name:'大剣',sub:'受けても削る',len:118,m:1.45,sp:'',jw:.15},kod:{name:'短剣',sub:'すきが短い',len:70,m:.7,sp:'',jw:.15}};
+// three weapons, each strong at one thing and weak at another; none is better overall
+// m: weight (slower to move, wins clashes)  hitK: speed needed for a point  gK: 念 cost of holding a guard  jw: 見切り window
+const BL={uchi:{name:'ロングソード',sub:'見切りやすい・万能',len:94,m:1,sp:'',jw:.22,hitK:1,gK:1},
+ ooda:{name:'大剣',sub:'重く打ち勝つ・遅く見切りにくい',len:122,m:1.6,sp:'',jw:.13,hitK:.86,gK:1.25},
+ kod:{name:'短剣',sub:'速くすきが短い・当たり負けする',len:66,m:.6,sp:'',jw:.16,hitK:.94,gK:.75}};
 const LV=[{name:'練習',r:.45,fs:800,period:3.2,punish:0,hold:.6,track:0,guard:0,feint:0,bind:.35,read:0,cover:0},
  {name:'初級',r:.34,fs:1150,period:2.6,punish:0,hold:.42,track:0,guard:1,feint:0,bind:.5,read:0,cover:0},
  {name:'中級',r:.2,fs:1650,period:1.8,punish:1,hold:.26,track:1,guard:1,feint:.3,bind:.65,read:.6,cover:170},
@@ -601,10 +604,10 @@ opt('o-mode',[['guard','受け練習','打ち込みを受ける']],'mode');
 opt('o-stage',[['isle','浮き岩','下からも斬れる'],['ground','地面','前の形']],'stage');
 const menu=document.getElementById('menu'),$=id=>document.getElementById(id);
 const BGS=[['auto','ランダム'],['ruins','遺跡'],['bamboo','竹林'],['snow','古城'],['star','神殿']];
-if(!cfg.bg)cfg.bg='auto';if(!cfg.ctl)cfg.ctl='new';if(cfg.vol==null)cfg.vol=2;if(cfg.bgm==null)cfg.bgm=2;
+if(!cfg.bg)cfg.bg='auto';cfg.ctl='new';if(cfg.vol==null)cfg.vol=2;if(cfg.bgm==null)cfg.bgm=2;
 opt('o-bg',BGS,'bg');opt('o-bg2',BGS,'bg');opt('o-stage2',[['isle','浮き岩','下からも斬れる'],['ground','地面','前の形']],'stage');
 opt('o-vol',[[3,'大'],[2,'中'],[1,'小'],[0,'なし']],'vol');opt('o-bgm',[[3,'大'],[2,'中'],[1,'小'],[0,'なし']],'bgm');
-opt('o-ctl',[['new','新しい操作','剣が手に吸いつく'],['old','前の操作','ゆっくりついてくる']],'ctl');
+
 const applyVol=()=>{VOL=[0,.35,.7,1][cfg.vol];if(MST)MST.gain.value=VOL;};
 $('o-vol').addEventListener('click',()=>{applyVol();saveUser();});$('o-bgm').addEventListener('click',()=>{saveUser();});
 $('go').addEventListener('click',()=>{menu.hidden=true;$('drops').innerHTML='';withGuide(()=>cfg.mode==='match'?showVS(start):start());});
@@ -1389,7 +1392,7 @@ function stepSword(e,dt){
    if(nw&&sp2>260&&al>.72){s.ang+=wrap(Math.atan2(vy,vx)-s.ang)*(1-Math.exp(-dt*14));s.om*=Math.exp(-dt*20);} // 突き: the tip leads straight
    else{const wd=clamp(cr/(b.len*.5)*(nw?1.45:1.15),-wm*(nw?1.3:1),wm*(nw?1.3:1));s.om+=(wd-s.om)*(1-Math.exp(-dt*(nw?24:16)/b.m));s.ang+=s.om*dt;}}
  }
- if(s.guard){if(!s.wasGuard)s.gStart=G.t;e.nen-=38*dt*(1-FX(b,'guardCost'))*(G.rt>DUEL_T?2:1);if(e.nen<=0){e.nen=0;stagger(e,.6);pop('構え崩れ',s.cx,s.cy-26,'#ff9a86');snd(160,.25,.15,'sawtooth');}}
+ if(s.guard){if(!s.wasGuard)s.gStart=G.t;e.nen-=38*dt*(b.gK||1)*(1-FX(b,'guardCost'))*(G.rt>DUEL_T?2:1);if(e.nen<=0){e.nen=0;stagger(e,.6);pop('構え崩れ',s.cx,s.cy-26,'#ff9a86');snd(160,.25,.15,'sawtooth');}}
  else e.nen=Math.min(100,e.nen+30*dt*(1+FX(b,'nenRegen')));
  s.wasGuard=s.guard;
  {let dx=s.cx-e.hx,dy=s.cy-e.hy;const d=Math.hypot(dx,dy),r=reachOf(e);if(d>r){s.cx=e.hx+dx*r/d;s.cy=e.hy+dy*r/d;}
@@ -1404,7 +1407,7 @@ function stepSword(e,dt){
  if(s.st!=='fly'&&s.st!=='bind'&&!s.guard){
   if(sp>VS){if(!s.fast){s.fast=true;s.hit=false;s.peak=0;s.deep=false;SFX.whoosh(e.side?sp*.6:sp);}s.peak=Math.max(s.peak,sp);if(G.p&&(s.cx-(G.p[0].bx+G.p[1].bx)/2)*e.dir>0)s.deep=true;}
   else if(s.fast&&sp<VS*.55){s.fast=false;
-   if(!s.hit&&s.deep&&s.peak>VS*1.3&&s.st==='idle'){s.st='stag';s.t=(s.bt==='kod'?.15:.3+.1*b.m)*(1-FX(b,'whiff'));pop('空振り',s.cx,s.cy-24,e.side?'#ffb08f':'#9ff7ea');}}
+   if(!s.hit&&s.deep&&s.peak>VS*1.3&&s.st==='idle'){s.st='stag';s.t=(s.bt==='kod'?.12:.26+.14*b.m)*(1-FX(b,'whiff'));pop('空振り',s.cx,s.cy-24,e.side?'#ffb08f':'#9ff7ea');}}
  }else s.fast=false;
  s.trail.push([p1[0],p1[1],sp,s.cx,s.cy]);if(s.trail.length>(s.fast?9:4))s.trail.shift();
 }
@@ -1444,7 +1447,7 @@ function resolve(dt){
   const C=closest(s.x,s.y,tx,ty,Y.bx,FLOOR-72,Y.bx,FLOOR-10);
   if(C.d<11){
    const hv=pv(s,C.u);
-   const vl=Math.hypot(s.vtx,s.vty)||1,thrust=Math.abs((s.vtx*Math.cos(s.ang)+s.vty*Math.sin(s.ang))/vl)>.82,need=VHIT*(thrust?1.3:1)*(1-(s.b.cut||0))*(X.flameT>0?.82:1)*(X.miT>0?.6:1)*(G.rt>DUEL_T?.75:1);
+   const vl=Math.hypot(s.vtx,s.vty)||1,thrust=Math.abs((s.vtx*Math.cos(s.ang)+s.vty*Math.sin(s.ang))/vl)>.82,need=VHIT*(thrust?1.3:1)*(1-(s.b.cut||0))*(X.flameT>0?.82:1)*(X.miT>0?.6:1)*(G.rt>DUEL_T?.75:1)*(s.b.hitK||1);
    if(hv>need&&s.fast&&!s.guard&&Y.wardT>0){Y.wardT=0;knock(X,-s.vtx,-s.vty,Y.bx,FLOOR-40,'念の盾','#bfe3ff',.6);return;}
    if(hv>need&&s.fast&&!s.guard){if(X.miT>0)X.miHit=true;point(X,Y,s.x+(tx-s.x)*C.u,s.y+(ty-s.y)*C.u);return;}
    if(hv>VSHALLOW&&!s.guard&&s.st==='idle'&&(s.shT||0)<G.t){s.shT=G.t+.4;stagger(X,.18);s.cx-=X.dir*14;syncHilt(s);pop(thrust?'突きが浅い':'浅い',Y.bx,FLOOR-96,'#cfe8ff');snd(500,.08,.08);Y.hitT=.08;}
@@ -1492,7 +1495,7 @@ function fastVs(A,B,x,y){ // A swings fast into B's slow blade
   knock(A,-a.vtx,-a.vty,x,y,mk||just?'見切り':'受け',just?'#ffe27a':'#bfe3ff',dur);
   if(just){B.miT=1.1;G.slowT=Math.max(G.slowT||0,.4);G.zoom={x,y,t:.6};SFX.parry();G.waves&&G.waves.push({x,y,t:0,col:'#ffe27a'});}
   gain(B,just?40:20);
-  if(just)B.nen=Math.min(100,B.nen+15+FX(b.b,'justNen',1));else{B.nen=Math.max(0,B.nen-(a.bt==='ooda'?32:15));if(a.bt==='ooda')pop('重い',b.cx,b.cy+24,'#ffb86b');}
+  if(just)B.nen=Math.min(100,B.nen+15+FX(b.b,'justNen',1));else{B.nen=Math.max(0,B.nen-15*a.b.m*a.b.m);if(a.bt==='ooda')pop('重い',b.cx,b.cy+24,'#ffb86b');}
   G.stop=just?.12:.08;G.shake=just?5:3;G.flash=just?.12:.05;buzz(just?40:20);G.log.push([just?'just':'block',B.side]);
   if(B.side===0){G.stats[just?'just':'block']++;pop(just?`ジャスト ${held.toFixed(2)}秒`:`構えが ${(held-jw).toFixed(2)}秒 早い`,200,612,just?'#ffe27a':'#cfe8ff');}
   return;
