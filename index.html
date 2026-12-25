@@ -661,11 +661,11 @@ function camOn(){c.translate(W/2,-camY()*CAM.k);c.scale(CAM.k,CAM.k);c.translate
 const cv=document.getElementById('cv');let c=cv.getContext('2d');c.scale(2,2);
 // three weapons, each strong at one thing and weak at another; none is better overall
 // m: weight (slower to move, wins clashes)  hitK: speed needed for a point  gK: 念 cost of holding a guard  jw: 見切り window
-const BL={uchi:{name:'ロングソード',sub:'見切りの受付が広い・万能',tech:'広い見切り',len:94,m:1,sp:'',jw:.3,hitK:1,gK:1},
- ooda:{name:'大剣',sub:'構えを砕く・空振りの隙が大きい',tech:'構え砕き',len:122,m:1.6,sp:'',jw:.13,hitK:.86,gK:1.25},
+const BL={uchi:{name:'ロングソード',sub:'見切りが広く返し斬りが鋭い・万能',tech:'返し斬り',len:94,m:1,sp:'',jw:.3,hitK:1,gK:1},
+ ooda:{name:'大剣',sub:'頭上で溜めて砕く・空振りの隙が大きい',tech:'溜め斬り',len:122,m:1.6,sp:'',jw:.13,hitK:.86,gK:1.25},
  kod:{name:'短剣',sub:'受けた直後に二の太刀・当たり負けする',tech:'二の太刀',len:66,m:.6,sp:'',jw:.16,hitK:.94,gK:.75},
- katana:{name:'刀',sub:'止めて溜めると居合・受けが弱い',tech:'居合',len:100,m:.9,sp:'',jw:.14,hitK:.95,gK:1.35},
- rapier:{name:'レイピア',sub:'突きが鋭い・横振りが弱い',tech:'鋭い突き',len:112,m:.7,sp:'',jw:.2,hitK:1,gK:1.1}};
+ katana:{name:'刀',sub:'腰で納刀し抜き打つ・受けが弱い',tech:'納刀・居合',len:100,m:.9,sp:'',jw:.14,hitK:.95,gK:1.35},
+ rapier:{name:'レイピア',sub:'構えると突きを溜める・剣で受けられない',tech:'溜め突き',len:112,m:.7,sp:'',jw:.2,hitK:1,gK:1.1}};
 const BTS=Object.keys(BL);
 const LV=[{name:'練習',r:.45,fs:800,period:3.2,punish:0,hold:.6,track:0,guard:0,feint:0,bind:.35,read:0,cover:0},
  {name:'初級',r:.12,fs:2100,period:1.15,punish:1,hold:.16,track:1,guard:1,feint:.35,bind:.8,read:1,cover:220,adapt:1,aim:.7,thrust:.2,jg:.25,gs:.8,learn:.35,pred:.07,opp:0.4},
@@ -1359,8 +1359,9 @@ function sword(e,t){
  const bw=s.bt==='rapier'?4.6:s.bt==='katana'?4.4:s.b.m>1.2?5.6:s.b.m<.8?4:4.8;
  const lk=s.b.look||{ha:0,tsuba:1,tsuka:0};
  if(s.iai||s.niT>0){c.fillStyle=s.iai?'#ffe27a':'#9ff7ea';c.globalAlpha=.3+.15*Math.sin(t*16);c.beginPath();c.ellipse(len*.45,0,len*.62,16,0,0,7);c.fill();c.globalAlpha=1;}
- katana(len,bw,lk,dull,t,s.ang);
+ if(s.sheath)c.globalAlpha=.28;katana(len,bw,lk,dull,t,s.ang);c.globalAlpha=1;
  c.restore();
+ if(s.sheath||s.tame){c.save();c.fillStyle=s.sheath?'#ffe27a':s.bt==='rapier'?'#9fd8ff':'#ffb86b';c.globalAlpha=.25+.2*Math.sin(t*10);c.beginPath();c.arc(s.cx,s.cy,26,0,7);c.fill();c.globalAlpha=1;c.font='900 12px '+UIF;c.textAlign='center';c.fillText(s.sheath?'納刀':s.bt==='rapier'?'突きの構え':'溜め',s.cx,s.cy-28);c.restore();}
  if(s.guard){c.save();c.translate(s.x,s.y);c.rotate(s.ang);c.strokeStyle=sd.glow;c.lineWidth=2.5;c.globalAlpha=.75+.2*Math.sin(t*14);
   c.beginPath();c.moveTo(-6,-11);c.lineTo(len+6,-11);c.moveTo(-6,11);c.lineTo(len+6,11);c.stroke();c.globalAlpha=.16;c.fillStyle=sd.glow;c.fillRect(-6,-11,len+12,22);c.restore();c.globalAlpha=1;
   c.fillStyle=sd.glow;c.font='900 13px "M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.fillText('構え',s.cx,s.cy-22);}
@@ -1604,7 +1605,7 @@ function closest(ax,ay,bx,by,cx,cy,dx,dy){
  return b;
 }
 const pv=(s,u)=>Math.hypot(s.vhx+(s.vtx-s.vhx)*u,s.vhy+(s.vty-s.vhy)*u);
-function reachOf(e){return 450-e.sw.b.len*.5+(e.sw.armed&&e.sw.bt==='kod'?80:0);} // how far the middle of the sword can go
+function reachOf(e){return 450-e.sw.b.len*.5+(e.sw.armed&&e.sw.bt==='kod'?80:0)+(e.sw.lunge>0?(e.sw.tameHit?110:70):0);} // how far the middle of the sword can go
 // the target point may not sit inside the other wielder, so a blade cannot be pinned there spinning
 const WARD=30;
 function ward(e,x,y){const f=G&&G.p[1-e.side];if(!f||f.gone||f.passive)return[x,y];const bx=f.bx,by=FLOOR-40,dx=x-bx,dy=y-by,d=Math.hypot(dx,dy);
@@ -1623,9 +1624,20 @@ function stepSword(e,dt){
  const s=e.sw,b=s.b,p0=tip(s),hx0=s.x,hy0=s.y;
  if(s.armed){s.armT-=dt;if(s.armT<=0)s.armed=false;}
  if(s.niT>0)s.niT-=dt;
- if(s.bt==='katana'&&G.mode!=='bind'){const still=!s.fast&&s.st==='idle'&&!s.guard&&Math.hypot(s.vcx||0,s.vcy||0)<90&&Math.hypot(s.cx-e.hx,s.cy-e.hy)<reachOf(e)*.62;
-  if(s.iai){if(s.fast)s.iaiGo=true;else if(s.iaiGo||s.st!=='idle'){s.iai=false;s.iaiGo=false;s.iaiK=0;}}
-  else{s.iaiK=still?(s.iaiK||0)+dt:Math.max(0,(s.iaiK||0)-dt*2);if(s.iaiK>.75){s.iai=true;s.iaiGo=false;if(e.side===0)pop('居合 構え',s.cx,s.cy-30,'#ffe27a');snd(1800,.06,.05);}}}
+ if(s.lunge>0)s.lunge-=dt;if(s.drawT>0){s.drawT-=dt;if(s.drawT<=0)s.iai=false;}
+ if(G.mode!=='bind'&&s.st==='idle'){const spd=Math.hypot(s.vcx||0,s.vcy||0);
+  if(s.bt==='katana'){const hx=e.bx+e.dir*14,hy=FLOOR-34,atHip=Math.hypot(s.cx-hx,s.cy-hy)<52;
+   if(s.sheath){s.guard=false;if(spd>520||!atHip&&spd>260){s.sheath=false;s.drawT=.32;s.iai=true;s.iaiK=0;
+     const o=G.p&&G.p[1-e.side];if(o&&o.sw.fast&&Math.hypot(tip(o.sw)[0]-e.bx,tip(o.sw)[1]-(FLOOR-50))<190){s.ret=.32;if(e.side===0)pop('居合返し',s.cx,s.cy-34,'#ffe27a',2);}
+     else if(e.side===0)pop('抜刀',s.cx,s.cy-30,'#ffe27a');snd(2000,.08,.07);}}
+   else{s.iaiK=atHip&&spd<120&&!s.fast?(s.iaiK||0)+dt:0;if(s.iaiK>.35){s.sheath=true;s.iaiK=0;if(e.side===0)pop('納刀',s.cx,s.cy-30,'#ffe27a');snd(900,.1,.06);}}}
+  else if(s.bt==='ooda'){const high=s.cy<e.hy-95,spd2=spd;if(!s.tame){s.tmK=high&&spd2<110&&!s.guard?(s.tmK||0)+dt:0;if(s.tmK>.6){s.tame=true;if(e.side===0)pop('溜め',s.cx,s.cy-30,'#ffb86b');snd(220,.25,.08,'sawtooth');}}
+   else if(s.fast){s.armed=true;s.armT=.5;s.tame=false;}}
+  else if(s.bt==='rapier'){if(s.guard){s.rgT=G.t+.06;s.guard=false;}s.rguard=(s.rgT||0)>G.t;
+   if(s.fast){const v=Math.hypot(s.vtx||0,s.vty||0)||1,al=Math.abs(((s.vtx||0)*Math.cos(s.ang)+(s.vty||0)*Math.sin(s.ang))/v);if(al>.8&&!(s.lunge>0)){s.lunge=s.tame?.38:.3;s.tameHit=s.tame;s.tame=false;}}
+   else if(s.rguard&&!s.tame){s.tmK=(s.tmK||0)+dt;if(s.tmK>.25){s.tame=true;s.tmK=0;if(e.side===0)pop('突きの構え',s.cx,s.cy-30,'#9fd8ff');snd(1400,.08,.05);}}
+   else if(!s.rguard)s.tmK=0;}}
+ if(s.ret>0)s.ret-=dt;
  if(s.wasCh&&!s.charge){if(((s.chT||0)>.25||e.side)&&e.gauge<100){s.unc=.4;if(e.gauge<100&&e.side===0)pop('集中切れ',s.cx,s.cy-24,'#ffd98a',0);}s.chT=0;}
  s.wasCh=!!s.charge;if(s.unc>0){s.unc-=dt;s.guard=false;}
  if(s.st==='bind'){const B=G.bind;s.guard=false;s.om=0;
@@ -1635,7 +1647,7 @@ function stepSword(e,dt){
   if(s.t<=0){s.st='stag';s.t=.2;s.fx=s.cx;s.fy=s.cy;if(e.side===0)input.rebase=true;}
  }else{
   if(s.st==='stag'){s.t-=dt;s.guard=false;if(s.t<=0)s.st='idle';}
-  const slow=s.st==='stag'?.3:1,fast=(s.armed&&s.bt==='kod'?1.3:1)*(s.niT>0?1.35:1)*(s.iai?1.45:1),gd=s.guard?.25:1;
+  const slow=s.st==='stag'?.3:1,fast=(s.armed&&s.bt==='kod'?1.3:1)*(s.niT>0?1.35:1)*(s.drawT>0?1.6:1),gd=s.guard?.25:1;if(s.sheath)s.guard=false;
   let [fx,fy]=clampF(e,s.fx,s.fy);[fx,fy]=ward(e,fx,fy);
   if(e.pullT>0){const o=G.p[1-e.side].sw;fx=o.cx;fy=o.cy;s.guard=false;}
   if(s.charge){fx=e.hx+e.dir*10;fy=e.hy+18;}
@@ -1694,7 +1706,7 @@ function resolve(dt){
    const x=a.x+(ax-a.x)*C.u,y=a.y+(ay-a.y)*C.u,sa=pv(a,C.u),sb=pv(b,C.v);
    if(G.cd<=0&&(sa>VS||sb>VS)){G.cd=.15;
     if(sa>VS&&sb>VS){
-     const pa=sa*a.b.m,pb=sb*b.b.m;
+     const pa=sa*a.b.m*(a.ret>0?9:1),pb=sb*b.b.m*(b.ret>0?9:1);
      if(pa>pb*1.35){a.hit=true;knock(B,a.vtx,a.vty,x,y,'弾き飛ばし',undefined,.38*(1+FX(a.b,'knock'))*flameMul(A));recoil(A);gain(A,25);G.log.push(['beat',0]);}
      else if(pb>pa*1.35){b.hit=true;knock(A,b.vtx,b.vty,x,y,'弾き飛ばし',undefined,.38*(1+FX(b.b,'knock'))*flameMul(B));recoil(B);gain(B,25);G.log.push(['beat',1]);}
      else{stagger(A,.28);stagger(B,.28);a.hit=b.hit=true;pop('相打ち',x,y-30,'#fff');clang(1);spark(x,y,1);G.stop=.08;G.shake=4;G.log.push(['even',-1]);}
@@ -1710,7 +1722,7 @@ function resolve(dt){
   const C=closest(s.x,s.y,tx,ty,Y.bx,FLOOR-72,Y.bx,FLOOR-10);
   if(C.d<11){
    const hv=pv(s,C.u);
-   const vl=Math.hypot(s.vtx,s.vty)||1,thrust=Math.abs((s.vtx*Math.cos(s.ang)+s.vty*Math.sin(s.ang))/vl)>.82,need=VHIT*(s.bt==='rapier'?(thrust?.72:1.5):thrust?1.3:1)*(s.iai?.6:1)*(X.flameT>0?.8:1)*(s.niT>0?.65:1)*(1-(s.b.cut||0))*(X.flameT>0?.82:1)*(X.miT>0?.6:1)*(G.rt>DUEL_T?.75:1)*(s.b.hitK||1);
+   const vl=Math.hypot(s.vtx,s.vty)||1,thrust=Math.abs((s.vtx*Math.cos(s.ang)+s.vty*Math.sin(s.ang))/vl)>.82,need=VHIT*(s.bt==='rapier'?(thrust?(s.tameHit&&s.lunge>0?.5:.65):1.5):thrust?1.3:1)*(s.iai?.6:1)*(X.flameT>0?.8:1)*(s.niT>0?.65:1)*(1-(s.b.cut||0))*(X.flameT>0?.82:1)*(X.miT>0?(s.bt==='uchi'?.45:.6):1)*(G.rt>DUEL_T?.75:1)*(s.b.hitK||1);
    if(hv>need&&s.fast&&!s.guard&&Y.wardT>0){Y.wardT=0;knock(X,-s.vtx,-s.vty,Y.bx,FLOOR-40,'念の盾 はね返し','#bfe3ff',1.2);X.nen=Math.max(0,X.nen-40);G.shake=8;return;}
    if(hv>need&&s.fast&&!s.guard){if(X.miT>0)X.miHit=true;point(X,Y,s.x+(tx-s.x)*C.u,s.y+(ty-s.y)*C.u);return;}
    if(hv>VSHALLOW&&!s.guard&&s.st==='idle'&&(s.shT||0)<G.t){s.shT=G.t+.4;stagger(X,.18);s.cx-=X.dir*14;syncHilt(s);pop(thrust?'突きが浅い':'浅い',Y.bx,FLOOR-96,'#cfe8ff');snd(500,.08,.08);Y.hitT=.08;}
@@ -1752,7 +1764,7 @@ function fastVs(A,B,x,y){ // A swings fast into B's slow blade
  const a=A.sw,b=B.sw;a.hit=true;
  if(b.guard){
   const jw=b.b.jw,held=G.t-(b.gStart??G.t),just=held<=jw;
-  if(!just&&(a.bt==='ooda'&&(a.peak||0)>VHIT*.95||a.armed&&G.ai&&G.ai.oogi||a.iai)){a.armed=false;a.iai=false;knock(B,a.vtx,a.vty,x,y,a.bt==='ooda'?'構え砕き':'居合 一閃');B.nen=Math.max(0,B.nen-35);gain(A,25);G.log.push(['beat',A.side]);G.shake=6;return;}
+  if(!just&&(a.bt==='ooda'&&((a.peak||0)>VHIT*.95||a.armed)||a.armed&&G.ai&&G.ai.oogi||a.iai)){a.armed=false;a.iai=false;knock(B,a.vtx,a.vty,x,y,a.bt==='ooda'?'構え砕き':'居合 一閃');B.nen=Math.max(0,B.nen-35);gain(A,25);G.log.push(['beat',A.side]);G.shake=6;return;}
   const mk=b.armed&&b.bt==='uchi';if(mk)b.armed=false;
   const dur=(mk?.9:just?.75:.4)*(a.bt==='kod'?.7:1)*(b.bt==='katana'&&!just?.7:1);if(b.bt==='kod'){b.niT=.75;if(B.side===0)pop('二の太刀',b.cx,b.cy-30,'#9ff7ea');}
   knock(A,-a.vtx,-a.vty,x,y,mk||just?'見切り':'受け',just?'#ffe27a':'#bfe3ff',dur);
@@ -1901,7 +1913,8 @@ function ai(dt){
   const app=(h1.cx-h0.cx)/dtt*P.dir;if(app>520-L.read*200&&near<260&&!S.st.startsWith('s'))A.gT=Math.max(A.gT||0,.25);}
  if(L.cover&&G.mode==='match'&&A.mode==='guard'&&s.st==='idle'&&E.nen>35){const [qx,qy]=[S.x,S.y],dB=Math.min(Math.hypot(S.cx-E.bx,S.cy-(FLOOR-40)),Math.hypot(qx-E.bx,qy-(FLOOR-40)));if(dB<L.cover)A.gT=Math.max(A.gT||0,.15);}
  A.gT=Math.max(0,(A.gT||0)-dt);
- s.guard=A.gT>0&&s.st==='idle'&&(s.guard||E.nen>15);
+ if(s.sheath&&A.gT>0&&A.mode==='guard'){A.mode='swing';A.k=0;A.quick=1;A.hi=ps.cy>FLOOR-110;A.th=false;A.gT=0;}
+ s.guard=!s.sheath&&A.gT>0&&s.st==='idle'&&(s.guard||E.nen>15);
  if(s.guard){A.mode='guard';
   if(L.track){const [qx,qy]=aiPred(A,S,L),bx=E.bx,by=FLOOR-45,dx=(qx+S.cx)/2-bx,dy=(qy+S.cy)/2-by,l=Math.hypot(dx,dy)||1,gx=bx+dx/l*92,gy=by+dy/l*92,m=L.fs*(L.gs||.45)*dt,ddx=gx-s.fx,ddy=gy-s.fy,dd=Math.hypot(ddx,ddy);
    if(dd>m){s.fx+=ddx/dd*m;s.fy+=ddy/dd*m;}else{s.fx=gx;s.fy=gy;}}
@@ -1925,7 +1938,7 @@ if(G.mode==='match'&&L.punish&&(S.st==='stag'||S.st==='fly')&&A.mode==='guard'){
   A.t-=dt;
   let gy=L.track?clamp(S.cy,FLOOR-170,ISLE?FLOOR+60:FLOOR-50):FLOOR-100;if(L.adapt&&A.hitY!=null)gy=gy*.6+A.hitY*.4;
   goal=[E.bx+E.dir*120,gy];spd=L.fs*.5;
-  if(L.cover){const bx=E.bx,by=FLOOR-40,[px2,py2]=aiPred(A,S,L);let ang=Math.atan2((py2+S.cy)/2-by,((px2+S.cx)/2-bx)*E.dir);
+  if(s.bt==='katana'&&G.lvl>=2&&((A.ntK=(A.ntK||0)+dt)%6)<3){goal=[E.bx+E.dir*14,FLOOR-34];spd=L.fs*.5;}else if(L.cover){const bx=E.bx,by=FLOOR-40,[px2,py2]=aiPred(A,S,L);let ang=Math.atan2((py2+S.cy)/2-by,((px2+S.cx)/2-bx)*E.dir);
    if(L.learn&&A.mem){let bi=0;for(let i=1;i<8;i++)if(A.mem[i]>A.mem[bi])bi=i;const tot=A.mem.reduce((a,b)=>a+b,0);if(tot>1.5){const ma=-Math.PI+(bi+.5)*Math.PI/4,w=L.learn*Math.min(1,A.mem[bi]/tot*2)*.5;ang=Math.atan2(Math.sin(ang)*(1-w)+Math.sin(ma)*w,Math.cos(ang)*(1-w)+Math.cos(ma)*w);}}
    goal=[bx+Math.cos(ang)*E.dir*105,clamp(by+Math.sin(ang)*105,70,GROUND-20)];spd=L.fs*.6*(L.gs||1);}
   if(A.t<=0){A.chg=0;A.mode='wind';A.k=0;A.hi=G.lvl===0?!A.hi:S.guard?S.cy>FLOOR-110:rnd()<.55;if(L.aim&&rnd()<L.aim)A.hi=S.cy>FLOOR-110;A.th=L.thrust&&rnd()<L.thrust;
@@ -2002,7 +2015,7 @@ function playerGuard(dt){ // finger pressed and held still for 0.08 s = 構え (
  if(false){s.guard=false;if(!s.charge){s.charge=true;s.chT=0;snd(330,.25,.05,'sine');pop('溜め',s.cx,s.cy-24,'#ffd98a',0);}s.chT=(s.chT||0)+dt;return;}
  s.charge=false;
  const can=ok&&(s.guard||P.nen>15);
- if(input.still>.08&&can){if(!s.guard){s.guard=true;SFX.guard();}}
+ if(input.still>.08&&can&&!s.sheath){if(!s.guard&&!s.rguard){if(s.bt!=='rapier')SFX.guard();}s.guard=true;}
  else if(!can)s.guard=false;
 }
 
@@ -2177,11 +2190,11 @@ function baseG(scene){
  G.foeName=scene==='boss'?'名なき影':'師匠';G.scene=scene;pops.length=0;window.__G=G;
 }
 function startStory(){startQuest(0);}
-const BTINFO={uchi:['広い見切り','見切りの受付が長い。受けてから返す、王道の剣。','初心者向け'],
- ooda:['構え砕き','速く打ち込めば、構えごと砕いて念を奪う。外すと隙が大きい。','一撃型'],
+const BTINFO={uchi:['返し斬り','見切りの受付が長い。見切った直後は軽い振りでも一本になる。','初心者向け'],
+ ooda:['溜め斬り','頭上で剣を止めて溜めると、次の一撃が構えごと砕く。外すと隙が大きい。','一撃型'],
  kod:['二の太刀','受けた直後と弾いた直後、二撃目が速く鋭くなる。弾かれやすい。','手数型'],
- katana:['居合','手元で剣を止めて溜めると「居合」。次の一振りが速く、構えも斬る。受けは弱い。','上級者向け'],
- rapier:['鋭い突き','突きは軽くても一本になる。横に払う斬りは一本になりにくい。','技巧型']};
+ katana:['納刀・居合','剣を腰で止めると納刀。払って抜けば抜き打ち。相手の攻撃に合わせて抜けば「居合返し」。納刀中は構えられず、遅れれば斬られる。','上級者向け'],
+ rapier:['溜め突き','構えても受けはできない。代わりに突きを溜め、踏み込んで大きく間合いを伸ばす。突きは軽くても一本。横払いは一本になりにくい。','攻め特化']};
 function partnerSet(bt){let h=inv.items.find(p=>p.kind==='ha'&&p.bt===bt);if(!h){h=makePart('ha',0,bt,'none');inv.items.push(h);}inv.eq.ha=h.id;cfg.blade=bt;inv.partner=bt;saveInv();}
 let cfmOk=null;
 function confirmBox(title,html,ok,okT){$('cfT').textContent=title;$('cfX').innerHTML=html;$('cfOk').textContent=okT||'決める';cfmOk=ok;$('cfm').hidden=false;try{SFX.ui&&SFX.ui();}catch(e){}}
@@ -2540,7 +2553,7 @@ function netHostRemote(dt){const E=G.p[1],s=E.sw,r=NET.rin;if(!r)return;
  const ok=s.st==='idle'&&G.phase==='live';s.guard=!!r.g&&ok&&(s.guard||E.nen>15);
  if(r.k>G.net.cast){G.net.cast=r.k;if(E.gauge>=100&&G.phase==='live')cast(E);}
  if(r.r>G.net.rc){G.net.rc=r.r;if(s.st==='fly'&&E.nen>=30&&G.phase==='live')recall(E);}}
-const NK=['cx','cy','ang','st','t','vx','vy','spin','om','fx','fy','guard','charge','fast','iai','niT','armed','flyT'];
+const NK=['cx','cy','ang','st','t','vx','vy','spin','om','fx','fy','guard','charge','fast','iai','niT','armed','flyT','sheath','drawT','ret','lunge','tame','tameHit','rguard'];
 function packSide(e){const s=e.sw,o={};for(const k of NK)o[k]=s[k];return {s:o,nen:e.nen,gauge:e.gauge,score:e.score,slowT:e.slowT,wardT:e.wardT,flameT:e.flameT,pullT:e.pullT,hitT:e.hitT,miT:e.miT,fall:e.fall||0,hurtT:e.hurtT||0};}
 function netSend(force){const N=G.net;N.k++;if(!force&&N.k%2)return;
  const m={t:'s',q:++N.sq,ph:G.phase,pt:G.pt,round:G.round,rt:G.rt,duelOn:G.duelOn,shake:G.shake,flash:G.flash,stop:G.stop,slowT:G.slowT,dark:G.dark||0,cut:G.cut,zoom:G.zoom,
@@ -2551,7 +2564,7 @@ const mx=x=>W-x,ma=a=>Math.PI-a;
 function unpackSide(e,o,hard){const s=e.sw,h=o.s;
  for(const k of ['nen','gauge','score','slowT','wardT','flameT','pullT','hitT','miT','fall','hurtT'])e[k]=o[k];
  const copy=()=>{s.cx=mx(h.cx);s.cy=h.cy;s.ang=ma(h.ang);s.vx=-h.vx;s.vy=h.vy;s.spin=-h.spin;s.om=-h.om;s.st=h.st;s.t=h.t;s.flyT=h.flyT;s.vcx=0;s.vcy=0;syncHilt(s);};
- s.guard=h.guard;s.charge=h.charge;s.iai=h.iai;s.niT=h.niT;s.armed=h.armed;
+ s.guard=h.guard;s.charge=h.charge;s.iai=h.iai;s.niT=h.niT;s.armed=h.armed;s.sheath=h.sheath;s.drawT=h.drawT;s.ret=h.ret;s.lunge=h.lunge;s.tame=h.tame;
  if(hard||h.st!=='idle'||s.st!=='idle'&&h.st==='idle'&&s.st!=='stag'){copy();return;}
  if(s.st==='stag'&&h.st==='idle')s.st='idle';
  const d=Math.hypot(s.cx-mx(h.cx),s.cy-h.cy);if(d>70){copy();}else if(d>14){s.cx+=(mx(h.cx)-s.cx)*.25;s.cy+=(h.cy-s.cy)*.25;}}
