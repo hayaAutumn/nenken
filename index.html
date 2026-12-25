@@ -168,7 +168,7 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 <div class="bar"><button id="homeBtn" class="back" aria-label="戻る">‹</button><h1 id="mt">念力剣</h1><span></span></div>
 <p id="ms">相手の剣をかいくぐり、体に一撃で一本。3本先取。</p>
 <h2>剣</h2><button id="forgeBtn" class="forgeBtn"><span id="swName"></span><small id="swSub"></small></button>
-<h2>相手</h2><div class="opts l4" id="o-lvl"></div>
+<h2>相手</h2><div class="opts l5" id="o-lvl"></div>
 <h2 id="modeH">遊び方</h2><div class="opts l2" id="o-mode"></div>
 <h2>足場</h2><div class="opts l2" id="o-stage"></div>
 <h2 id="bgH">背景</h2><div class="opts l5" id="o-bg"></div>
@@ -274,10 +274,19 @@ button:active{transform:scale(.96);filter:brightness(1.2)}
 <script>
 {
 const W=720,H=405,SH=405;let FLOOR=345,GROUND=345,ISLE=false; // landscape: the fight fills the whole screen
-function setStage(isle){ISLE=isle;FLOOR=isle?268:345;GROUND=isle?SH-4:345;}
+function setStage(isle){ISLE=isle;FLOOR=isle?268:345;GROUND=isle?FLOOR+88:345;}
+const CAMK=1.45,VIEWW=W/CAMK,VIEWH=H/CAMK; // world units visible on screen
+const camTop=()=>FLOOR-(ISLE?186:228);
+const toScr=(x,y)=>[(x-W/2)*CAMK+W/2,(y-camTop())*CAMK];
+function camOn(){c.translate(W/2,-camTop()*CAMK);c.scale(CAMK,CAMK);c.translate(-W/2,0);
+ const z=G&&G.zoom;if(z&&z.t>0){z.t-=1/60;const k=Math.sin(Math.min(1,z.t/.9)*Math.PI)*.14;const fx=z.x,fy=z.y;c.translate(fx,fy);c.scale(1+k,1+k);c.translate(-fx,-fy);}}
 const cv=document.getElementById('cv');let c=cv.getContext('2d');c.scale(2,2);
 const BL={uchi:{name:'ロングソード',sub:'受けやすい',len:92,m:1,sp:'',jw:.22},ooda:{name:'大剣',sub:'受けても削る',len:118,m:1.45,sp:'',jw:.15},kod:{name:'短剣',sub:'すきが短い',len:70,m:.7,sp:'',jw:.15}};
-const LV=[{name:'練習',r:.45,fs:800,period:3.2,punish:0,hold:.6,track:0,guard:0,feint:0,bind:.35,read:0,cover:0},{name:'初級',r:.38,fs:1050,period:2.8,punish:0,hold:.45,track:0,guard:1,feint:0,bind:.5,read:0,cover:0},{name:'中級',r:.25,fs:1450,period:2,punish:1,hold:.3,track:1,guard:1,feint:.25,bind:.65,read:.5,cover:150},{name:'上級',r:.12,fs:1850,period:1.3,punish:1,hold:.18,track:1,guard:1,feint:.4,bind:.85,read:1,cover:200}];
+const LV=[{name:'練習',r:.45,fs:800,period:3.2,punish:0,hold:.6,track:0,guard:0,feint:0,bind:.35,read:0,cover:0},
+ {name:'初級',r:.34,fs:1150,period:2.6,punish:0,hold:.42,track:0,guard:1,feint:0,bind:.5,read:0,cover:0},
+ {name:'中級',r:.2,fs:1650,period:1.8,punish:1,hold:.26,track:1,guard:1,feint:.3,bind:.65,read:.6,cover:170},
+ {name:'上級',r:.1,fs:2100,period:1.1,punish:1,hold:.14,track:1,guard:1,feint:.45,bind:.85,read:1,cover:220,adapt:1},
+ {name:'達人',r:.07,fs:2500,period:.85,punish:1,hold:.09,track:1,guard:1,feint:.55,bind:.9,read:1.2,cover:240,adapt:1}];
 const WD={fa:{name:'ファンタジー',spark:'#fff3c0',pad:'#7ff0e0',
  side:[{glow:'#7ff0e0',trail:'127,240,224',rim:'#9ff7ea',cloak:'#0e1719'},{glow:'#ff8a6b',trail:'255,138,107',rim:'#ffb08f',cloak:'#1a0f11'}]}};
 const hot=window.claude?.hot;
@@ -359,7 +368,7 @@ $('setOut').addEventListener('click',()=>ask('ログアウトしますか？','�
 $('hSet').addEventListener('click',()=>{renderOpts();$('settings').hidden=false;});
 $('hProf').addEventListener('click',openRecord);
 $('recClose').addEventListener('click',()=>{$('record').hidden=true;});
-function openRecord(){const P=prof(),R=P.rec,lv=['練習','初級','中級','上級'];
+function openRecord(){const P=prof(),R=P.rec,lv=['練習','初級','中級','上級','達人'];
  const best=inv.items.reduce((m,p)=>Math.max(m,p.rar),0);
  $('recBody').innerHTML=`<div class="rec"><div><span>${rankOf(P.lv)}</span><b>Lv.${P.lv}</b></div><div><span>次のランクまで</span><b>${needXp(P.lv)-P.xp} EXP</b></div>
  <h2>CPU対戦</h2>${lv.map((n,i)=>{const r=R[i]||[0,0];return `<div><span>${n}</span><b>${r[0]}勝 ${r[1]}敗</b></div>`;}).join('')}
@@ -691,7 +700,7 @@ const tip=s=>[s.x+Math.cos(s.ang)*s.b.len,s.y+Math.sin(s.ang)*s.b.len];
 // ---------- state
 const VS=650,VHIT=900,VSHALLOW=430,GAIN=1.7;
 let G=null;const pops=[];
-function pop(txt,x,y,col='#fff',big=0){if(x===200)x=W/2;if(y>H-24)y=H-48;if(big===1&&y<SH){for(let i=pops.length-1;i>=0;i--)if(pops[i].big===1&&pops[i].y<SH)pops.splice(i,1);x=W/2;y=120;}pops.push({txt,x,y,col,big,t:0});}
+function pop(txt,x,y,col='#fff',big=0){const scr=x===200||big===1;if(x===200)x=W/2;if(scr&&y>H-24)y=H-48;if(big===1&&y<SH){for(let i=pops.length-1;i>=0;i--)if(pops[i].big===1&&pops[i].y<SH)pops.splice(i,1);x=W/2;y=120;}pops.push({txt,x,y,col,big,t:0,scr});}
 function mkSide(side,bt,bb){
  const dir=side?-1:1,bx=side?W/2+166:W/2-166,b=bb||BL[bt],hx=bx+dir*14,hy=FLOOR-56;
  const sw={b,bt,cx:bx+dir*78,cy:FLOOR-96,x:0,y:0,ang:-Math.PI/2+dir*.25,om:0,guard:false,st:'idle',t:0,trail:[],armed:false,armT:0,fast:false,hit:false,peak:0,vtx:0,vty:0,vhx:0,vhy:0,vx:0,vy:0,spin:0};
@@ -783,7 +792,7 @@ let bgTurn=0;const pickTheme=()=>cfg.bg==='auto'?['ruins','bamboo','snow','star'
 function start(){
  setStage(cfg.stage!=='ground');TH=pickTheme();
  seed=12345;
- G={t:0,p:[mkSide(0,partOf('ha').bt,buildBlade()),mkSide(1,['uchi','uchi','ooda','kod'][cfg.lvl])],lvl:cfg.lvl,mode:cfg.mode,left:cfg.mode==='match'?0:60,phase:'ready',pt:1.1,round:1,ai:null,log:[],stop:0,shake:0,cd:0,flash:0,slashes:[],stats:{max:0,block:0,just:0,beat:0,hit:0,taken:0,bindw:0,bindl:0,inashi:0}};
+ G={t:0,p:[mkSide(0,partOf('ha').bt,buildBlade()),mkSide(1,['uchi','uchi','ooda','kod','uchi'][cfg.lvl])],lvl:cfg.lvl,mode:cfg.mode,left:cfg.mode==='match'?0:60,phase:'ready',pt:1.1,round:1,ai:null,log:[],stop:0,shake:0,cd:0,flash:0,slashes:[],stats:{max:0,block:0,just:0,beat:0,hit:0,taken:0,bindw:0,bindl:0,inashi:0}};
  G.p[0].magic=inv.magic||'thunder';G.p[1].magic=CPU_MAGIC[cfg.lvl];G.bolts=[];G.proj=[];
  resetRound();pops.length=0;pop('一本目',200,200,'#fff',1);
  window.__G=G;
@@ -810,7 +819,7 @@ function ward(e,x,y){const f=G&&G.p[1-e.side];if(!f||f.gone||f.passive)return[x,
  if(d>=WARD)return[x,y];const l=d||1;return[bx+dx/l*WARD,by+dy/l*WARD];}
 function clampF(e,x,y){
  const r=reachOf(e);let dx=x-e.hx,dy=y-e.hy;const d=Math.hypot(dx,dy);if(d>r){dx*=r/d;dy*=r/d;}
- return[e.hx+dx,clamp(e.hy+dy,70,GROUND-10)];
+ return[e.hx+dx,clamp(e.hy+dy,camTop()+20,GROUND-10)];
 }
 const center=s=>[s.cx,s.cy];
 function syncHilt(s){s.x=s.cx-Math.cos(s.ang)*s.b.len*.5;s.y=s.cy-Math.sin(s.ang)*s.b.len*.5;}
@@ -821,7 +830,7 @@ function guardAngle(e){ // blade across the line from the threat to me
 function stepSword(e,dt){
  const s=e.sw,b=s.b,p0=tip(s),hx0=s.x,hy0=s.y;
  if(s.armed){s.armT-=dt;if(s.armT<=0)s.armed=false;}
- if(s.wasCh&&!s.charge){s.unc=.45;if(e.gauge<100&&e.side===0)pop('集中切れ',s.cx,s.cy-24,'#ffd98a',0);}
+ if(s.wasCh&&!s.charge){if(((s.chT||0)>.25||e.side)&&e.gauge<100){s.unc=.4;if(e.gauge<100&&e.side===0)pop('集中切れ',s.cx,s.cy-24,'#ffd98a',0);}s.chT=0;}
  s.wasCh=!!s.charge;if(s.unc>0){s.unc-=dt;s.guard=false;}
  if(s.st==='bind'){const B=G.bind;s.guard=false;s.om=0;
   const tx=B.x+s.ox+B.v*34,ty=B.y+s.oy+Math.sin(G.t*45+e.side)*1.2;s.cx+=(tx-s.cx)*(1-Math.exp(-dt*20));s.cy+=(ty-s.cy)*(1-Math.exp(-dt*20));
@@ -836,7 +845,7 @@ function stepSword(e,dt){
   if(s.charge){fx=e.hx+e.dir*10;fy=e.hy+18;}
   const dh=Math.hypot(s.cx-e.hx,s.cy-e.hy),vmax=1300*(1-.35*Math.min(dh/reachOf(e),1))/Math.sqrt(b.m)*slow*fast*gd*(b.ctl||1)*(1+FX(b,'swing'))*(e.slowT>0?.45:1)*(s.unc>0?.4:1);
   let vx,vy;
-  if(cfg.ctl==='old'||e.side){vx=(fx-s.cx)*14/b.m;vy=(fy-s.cy)*14/b.m;const v=Math.hypot(vx,vy);if(v>vmax){vx*=vmax/v;vy*=vmax/v;}s.vcx=vx;s.vcy=vy;}
+  if(cfg.ctl==='old'&&!e.side){vx=(fx-s.cx)*14/b.m;vy=(fy-s.cy)*14/b.m;const v=Math.hypot(vx,vy);if(v>vmax){vx*=vmax/v;vy*=vmax/v;}s.vcx=vx;s.vcy=vy;}
   else{ // the sword sits in your hand: it reaches the finger in ~0.03 s and carries a little past it when you stop
    const w=34/Math.sqrt(b.m)*(s.unc>0||s.st==='stag'?.5:1)*(e.slowT>0?.6:1),z=.55,vm=vmax*1.55;
    s.vcx=(s.vcx||0)+(w*w*(fx-s.cx)-2*z*w*(s.vcx||0))*dt;s.vcy=(s.vcy||0)+(w*w*(fy-s.cy)-2*z*w*(s.vcy||0))*dt;
@@ -846,7 +855,7 @@ function stepSword(e,dt){
   s.cx+=vx*dt;s.cy+=vy*dt;
   const wm=24/b.m*slow*fast*(b.ctl||1)*(e.slowT>0?.45:1)*(s.unc>0?.4:1);
   if(s.guard){const ta=guardAngle(e);s.ang+=clamp(wrap(ta-s.ang)*(1-Math.exp(-dt*18)),-wm*dt,wm*dt);s.om=0;}
-  else{const nw=cfg.ctl!=='old'&&!e.side,cr=Math.cos(s.ang)*vy-Math.sin(s.ang)*vx,sp2=Math.hypot(vx,vy),al=sp2>1?(Math.cos(s.ang)*vx+Math.sin(s.ang)*vy)/sp2:0;
+  else{const nw=cfg.ctl!=='old'||!!e.side,cr=Math.cos(s.ang)*vy-Math.sin(s.ang)*vx,sp2=Math.hypot(vx,vy),al=sp2>1?(Math.cos(s.ang)*vx+Math.sin(s.ang)*vy)/sp2:0;
    if(nw&&sp2>260&&al>.72){s.ang+=wrap(Math.atan2(vy,vx)-s.ang)*(1-Math.exp(-dt*14));s.om*=Math.exp(-dt*20);} // 突き: the tip leads straight
    else{const wd=clamp(cr/(b.len*.5)*(nw?1.45:1.15),-wm*(nw?1.3:1),wm*(nw?1.3:1));s.om+=(wd-s.om)*(1-Math.exp(-dt*(nw?24:16)/b.m));s.ang+=s.om*dt;}}
  }
@@ -855,9 +864,9 @@ function stepSword(e,dt){
  s.wasGuard=s.guard;
  {let dx=s.cx-e.hx,dy=s.cy-e.hy;const d=Math.hypot(dx,dy),r=reachOf(e);if(d>r){s.cx=e.hx+dx*r/d;s.cy=e.hy+dy*r/d;}
   if((s.cx-e.bx)*e.dir<0)s.cx=e.bx;
-  s.cx=clamp(s.cx,14,W-14);s.cy=clamp(s.cy,60,GROUND-6);
+  s.cx=clamp(s.cx,W/2-VIEWW/2+10,W/2+VIEWW/2-10);s.cy=clamp(s.cy,camTop()+12,GROUND-6);
   const low=s.cy+Math.abs(Math.sin(s.ang))*b.len*.5;if(low>GROUND-2)s.cy-=low-(GROUND-2);
-  const high=s.cy-Math.abs(Math.sin(s.ang))*b.len*.5;if(high<40)s.cy+=40-high;}
+  const high=s.cy-Math.abs(Math.sin(s.ang))*b.len*.5;if(high<camTop()+4)s.cy+=camTop()+4-high;}
  syncHilt(s);
  const p1=tip(s);
  s.vtx=(p1[0]-p0[0])/dt;s.vty=(p1[1]-p0[1])/dt;s.vhx=(s.x-hx0)/dt;s.vhy=(s.y-hy0)/dt;
@@ -964,8 +973,8 @@ function speedPop(A,x,y){const v=Math.round(A.sw.peak||0);if(A.side===0){G.stats
 const sparks=[];
 function spark(x,y,big){for(let i=0;i<(big?16:9);i++){const a=i/(big?16:9)*6.28;sparks.push({x,y,vx:Math.cos(a)*(big?260:160),vy:Math.sin(a)*(big?260:160),t:.25});}}
 function gain(e,v){} // 魔力 now fills only by 溜め (holding the sword still at your side)
-function point(X,Y,x,y){
- G.phase='point';G.pt=1.6;Y.hitT=.25;G.stop=.16;G.slowT=.55;G.shake=8;G.flash=.18;buzz(60);if(X.side===0)G.stats.hit++;speedPop(X,x,y);
+function point(X,Y,x,y){if(X.side===0&&G.ai){G.ai.hitY=(G.ai.hitY==null?y:G.ai.hitY*.5+y*.5);}
+ G.phase='point';G.pt=1.6;Y.hitT=.25;G.stop=.16;G.slowT=.55;G.zoom={x,y,t:.9};G.shake=8;G.flash=.18;buzz(60);if(X.side===0)G.stats.hit++;speedPop(X,x,y);
  {const s=X.sw,l=Math.hypot(s.vtx,s.vty)||1;G.slashes.push({x,y,dx:s.vtx/l,dy:s.vty/l,t:.35});}
  const practice=G.mode!=='match'||G.lvl===0&&Y.side===0;if(G.mode!=='match'){if(Y.side===0)G.stats.taken++;}
  if(!practice)X.score++;
@@ -977,7 +986,7 @@ function point(X,Y,x,y){
 // ---------- 魔法: charged by 溜め, cast with a double tap, chosen in カスタム
 const MAGIC={thunder:{name:'雷撃',sub:'少し遅れて、相手の剣のあった所に雷'},wind:{name:'風刃',sub:'飛ぶ斬撃。剣で止められる'},slow:{name:'時の鈍り',sub:'相手の剣が2.5秒遅くなる'},
  ward:{name:'念の盾',sub:'5秒、体への一撃を1回はね返す'},flame:{name:'炎刃',sub:'5秒、一本が取りやすく弾きも強い'},pull:{name:'引力',sub:'相手の剣を引き寄せ、構えを崩す'}};
-const CPU_MAGIC=[null,'thunder','wind','flame'];
+const CPU_MAGIC=[null,'thunder','wind','flame','slow'];
 function chargeStep(e,dt){const s=e.sw;if(s.charge&&s.st==='idle'){const was=e.gauge;e.gauge=Math.min(100,e.gauge+32*dt*(1+FX(s.b,'gauge')));
   if(was<100&&e.gauge>=100){pop(e.side?'相手の魔力が満ちた':'魔力 満タン：ダブルタップで'+MAGIC[e.magic||'thunder'].name,200,e.side?190:H-60,e.side?'#ff9a86':'#ffd25a');snd(e.side?520:780,.3,.08,'sine');}}
  for(const k of ['slowT','wardT','flameT','pullT'])if(e[k]>0)e[k]-=dt;}
@@ -1021,7 +1030,8 @@ function ai(dt){
  if(G.phase!=='live'||G.bind)return;
  const [ptx,pty]=tip(ps);
  A.hist.push({t:G.t,x:ptx,y:pty,cx:ps.cx,cy:ps.cy,fast:ps.fast,guard:ps.guard,st:ps.st});
- while(A.hist.length>2&&G.t-A.hist[1].t>=L.r)A.hist.shift();
+ const lead=P.score-E.score,Rr=L.r*(L.adapt&&lead>=2?.7:L.adapt&&lead>=1?.85:1);
+ while(A.hist.length>2&&G.t-A.hist[1].t>=Rr)A.hist.shift();
  const S=A.hist[0];
  if(s.st==='fly'){A.mode='guard';s.guard=false;
   if(L.guard&&s.flyT>(L.punish?.12:.2)&&E.nen>=30&&G.mode==='match'&&Math.hypot(ps.cx-E.bx,ps.cy-(FLOOR-45))<240){recall(E);A.gT=.35;}return;}
@@ -1052,13 +1062,13 @@ if(G.mode==='match'&&L.punish&&(S.st==='stag'||S.st==='fly')&&A.mode==='guard'){
  A.k+=dt;
  if(A.mode==='guard'){
   A.t-=dt;
-  const gy=L.track?clamp(S.cy,FLOOR-170,ISLE?FLOOR+60:FLOOR-50):FLOOR-100;
+  let gy=L.track?clamp(S.cy,FLOOR-170,ISLE?FLOOR+60:FLOOR-50):FLOOR-100;if(L.adapt&&A.hitY!=null)gy=gy*.6+A.hitY*.4;
   goal=[E.bx+E.dir*120,gy];spd=L.fs*.5;
   if(L.cover){const bx=E.bx,by=FLOOR-40,dx=(S.x+S.cx)/2-bx,dy=(S.y+S.cy)/2-by,l=Math.hypot(dx,dy)||1;goal=[bx+dx/l*105,clamp(by+dy/l*105,70,GROUND-20)];spd=L.fs*.6;}
   if(A.t<=0){A.chg=0;A.mode='wind';A.k=0;A.hi=G.lvl===0?!A.hi:S.guard?S.cy>FLOOR-110:rnd()<.55;}
  }else if(A.mode==='wind'){ // big readable wind-up
   goal=A.hi?[E.bx+E.dir*140,FLOOR-235]:ISLE?[E.bx+E.dir*105,FLOOR+120]:[E.bx+E.dir*95,FLOOR-55];spd=L.fs*.5;
-  if((Math.hypot(s.cx-goal[0],s.cy-goal[1])<22&&A.k>L.hold)||A.k>2){if(L.feint&&rnd()<L.feint&&!A.feinted){A.feinted=true;A.mode='guard';A.t=.35+rnd()*.3;A.k=0;}else{A.feinted=false;A.mode='swing';A.k=0;}}
+  if((Math.hypot(s.cx-goal[0],s.cy-goal[1])<22&&A.k>L.hold)||A.k>2){if(L.feint&&rnd()<L.feint&&!A.feinted){A.feinted=true;A.mode='guard';A.t=.35+rnd()*.3;A.k=0;}else{A.feinted=false;A.mode='swing';A.k=0;const [tx,ty]=tip(s);G.waves&&G.waves.push({x:tx,y:ty,t:.35,col:'#ffb08f'});}}
  }else if(A.mode==='swing'){
   goal=A.hi?[P.bx-E.dir*22,FLOOR+(ISLE?70:-14)]:ISLE?[P.bx-E.dir*22,FLOOR-150]:[P.bx-E.dir*10,FLOOR-48]; // swing through, not tospd=L.fs;
   if(A.k>.5){A.mode='guard';A.k=0;A.t=L.period*(.75+rnd()*.5);}
@@ -1090,11 +1100,11 @@ cv.addEventListener('pointermove',ev=>{
  if(ev.pointerId===mv.id){[mv.x,mv.y]=gp(ev);return;}
  if(!input.down||!G||ev.pointerId!==input.pid)return;const [x,y]=gp(ev);const P=G.p[0],s=P.sw;
  input.moved=Math.max(input.moved,Math.hypot(x-input.sx,y-input.sy));input.x=x;input.y=y;
- if(Math.hypot(x-input.gx,y-input.gy)>5){input.gx=x;input.gy=y;input.still=0;s.guard=false;s.charge=false;}
+ if(Math.hypot(x-input.gx,y-input.gy)>(s.charge?16:5)){input.gx=x;input.gy=y;input.still=0;s.guard=false;s.charge=false;}
  if(input.rebase&&s.st!=='fly'){anchor(x,y);input.rebase=false;}
- const tx=input.fx0+(x-input.ox)*GAIN,ty=input.fy0+(y-input.oy)*GAIN,[cx,cy]=clampF(P,tx,ty);
+ const GW=GAIN/CAMK*1.2,tx=input.fx0+(x-input.ox)*GW,ty=input.fy0+(y-input.oy)*GW,[cx,cy]=clampF(P,tx,ty);
  s.fx=cx;s.fy=cy;
- if(cx!==tx||cy!==ty){input.ox=x-(cx-input.fx0)/GAIN;input.oy=y-(cy-input.fy0)/GAIN;}
+ if(cx!==tx||cy!==ty){input.ox=x-(cx-input.fx0)/GW;input.oy=y-(cy-input.fy0)/GW;}
 });
 const up=ev=>{
  if(ev.pointerId===mv.id){mv.id=null;return;}
@@ -1110,13 +1120,13 @@ function moveBody(e,v,dt){if(e.passive||e.gone)return;const o=G.p[1-e.side],gap=
  e.bx=nx;e.hx=e.bx+e.dir*14;const s=e.sw;if(s.st!=='fly'){s.fx+=d;if(s.st==='bind'){}}if(e.side===0){input.fx0+=d;}}
 function footStep(dt){const P=G.p[0];if(!canWalk()||G.phase!=='live'){P.walking=false;return;}
  const k=mv.id===null?0:clamp((mv.x-mv.sx)/36,-1,1),v=Math.abs(k)<.15?0:k*150*(P.sw.st==='stag'?.5:1)*(P.sw.charge?0:1)*(G.bind?0:1);moveBody(P,v,dt);}
-const HOMER=62; // inside this distance from your hand, holding still charges 魔力 instead of 構え
+const HOMER=80; // inside this distance from your hand, holding still charges 魔力 instead of 構え
 function playerGuard(dt){ // finger pressed and held still for 0.08 s = 構え (or 溜め at your side)
  const s=G.p[0].sw;if(!input.down){s.guard=false;s.charge=false;return;}
  input.still+=dt;
  if(s.st==='fly'&&input.still>.1&&s.flyT>.14&&G.p[0].nen>=30&&G.phase==='live'){recall(G.p[0]);input.still=.08;}
- const P=G.p[0],ok=s.st==='idle'&&!s.fast&&G.phase==='live',home=Math.hypot(s.cx-P.hx,s.cy-P.hy)<HOMER;
- if(input.still>.08&&ok&&(home||s.charge)&&(P.gauge<100||s.charge)&&!G.bind&&!(s.unc>0)){s.guard=false;if(!s.charge){s.charge=true;snd(330,.25,.05,'sine');}return;}
+ const P=G.p[0],ok=s.st==='idle'&&(!s.fast||s.charge)&&G.phase==='live',home=Math.hypot(s.cx-P.hx,s.cy-P.hy)<HOMER;
+ if(ok&&(s.charge||input.still>.5&&home&&P.gauge<100)&&!G.bind&&!(s.unc>0)){s.guard=false;if(!s.charge){s.charge=true;s.chT=0;snd(330,.25,.05,'sine');pop('溜め',s.cx,s.cy-24,'#ffd98a',0);}s.chT=(s.chT||0)+dt;return;}
  s.charge=false;
  const can=ok&&(s.guard||P.nen>15);
  if(input.still>.08&&can){if(!s.guard){s.guard=true;SFX.guard();}}
@@ -1288,6 +1298,7 @@ function drawStoryHUD(t){
   c.textAlign='right';c.fillStyle='#d8d2c8';c.fillText(`斬った影 ${Wk.kills}　部品 ${ST.loot.length}`,W-16,44);
   c.fillStyle='rgba(255,255,255,.12)';c.fillRect(16,54,100,4);c.fillStyle=WD.fa.side[0].glow;c.fillRect(16,54,P.nen,4);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(16,61,100,4);c.fillStyle=P.gauge>=100?'#ffd25a':'rgba(255,210,90,.6)';c.fillRect(16,61,P.gauge,4);}
  storyPad(t);return true;}
+function drawPops(){for(const p of pops){const a=1-p.t;c.globalAlpha=Math.max(0,a);c.fillStyle=p.col;c.font=`900 ${p.big===1?30:p.big===2?14:20}px "Zen Kaku Gothic New",sans-serif`;c.textAlign='center';const [x,y]=p.scr?[p.x,p.y]:toScr(p.x,p.y);c.fillText(p.txt,x,y-p.t*20);}c.globalAlpha=1;}
 function storyPad(t){
  if(G.talk){const tk=G.talk,T0=H-118;c.fillStyle='rgba(10,8,6,.82)';c.fillRect(12,T0,W-24,106);c.strokeStyle='#d9a640';c.lineWidth=1.5;c.strokeRect(12,T0,W-24,106);
   c.textAlign='left';c.fillStyle=tk.who==='影の剣士'?'#d9b8ff':'#ffd98a';c.font='900 16px "Zen Kaku Gothic New",sans-serif';c.fillText(tk.who,28,T0+24);
@@ -1296,7 +1307,7 @@ function storyPad(t){
  c.textAlign='center';c.fillStyle='#ffd98a';c.font='900 16px "Zen Kaku Gothic New",sans-serif';if(G.hint){c.save();c.shadowColor='#000';c.shadowBlur=6;c.fillText(G.hint,W/2,H-30);c.restore();}
  if(input.down){const ox=input.sx,oy=input.sy;let dx=input.x-ox,dy=input.y-oy;const l=Math.hypot(dx,dy),m=Math.min(l,60);if(l>0){dx*=m/l;dy*=m/l;}
   c.strokeStyle=WD.fa.pad;c.globalAlpha=.25;c.lineWidth=1.5;c.beginPath();c.arc(ox+dx,oy+dy,16,0,7);c.stroke();c.globalAlpha=1;}
- for(const p of pops){const a=1-p.t;c.globalAlpha=Math.max(0,a);c.fillStyle=p.col;c.font=`900 ${p.big===1?30:p.big===2?14:20}px "Zen Kaku Gothic New",sans-serif`;c.textAlign='center';c.fillText(p.txt,p.x,p.y-p.t*20);}c.globalAlpha=1;
+ drawPops();
 }
 
 // ---------- loop
@@ -1322,7 +1333,7 @@ function showEnd(){
  if(G.mode==='bind'){showResult({ban:'鍔迫り練習 おわり',cls:'neu',stats:[['押し勝ち',S.bindw],['押し負け',S.bindl],['いなし',S.inashi],['被弾',S.taken]],xp:20,drops:got,again:start});return;}
  const r=P.rec[G.lvl]||(P.rec[G.lvl]=[0,0]);r[win?0:1]++;
  if(win)SFX.clang(1);
- showResult({ban:win?'勝利':'敗北',cls:win?'win':'lose',sub:`${G.p[0].score} － ${G.p[1].score}　${['練習','初級','中級','上級'][G.lvl]}`,
+ showResult({ban:win?'勝利':'敗北',cls:win?'win':'lose',sub:`${G.p[0].score} － ${G.p[1].score}　${['練習','初級','中級','上級','達人'][G.lvl]}`,
   stats:[['一本',S.hit],['ジャスト受け',S.just],['受け',S.block],['弾き飛ばし',S.beat],['最速の振り',S.max],['魔法',G.log.filter(x=>x[0]==='magic'&&x[1]===0).length]],
   xp:win?60+G.lvl*40:20+G.lvl*10,drops:got,again:start});
 }
@@ -1332,13 +1343,15 @@ function draw(t){
  if(G&&G.shake>.2){c.translate(Math.sin(t*90)*G.shake,Math.cos(t*77)*G.shake*.6);}
  bg(t);
  if(G){
+  c.save();camOn();
   if(ISLE)drawRocks(t);
   if(G.story)drawStoryBack(t);
   if(G.intro&&G.phase==='ready'){const u=INTRO_T-G.pt;c.globalAlpha=u<I_GO?1:Math.max(0,1-(u-I_GO)/.4);for(const e of G.p)if(!e.gone&&G.kind!=='walk')drawScabbard(e);c.globalAlpha=1;}
   for(const e of G.p)fighter(e,t);
   if(G.story)drawStoryMid(t);
   const P=G.p[0];c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.setLineDash([4,6]);c.beginPath();c.arc(P.hx,P.hy,reachOf(P)+P.sw.b.len*.5,-1.5,.3);if(!G.story||G.kind==='spar'||G.kind==='boss')c.stroke();c.setLineDash([]);
-  if(input.down&&P.sw.st!=='fly'){c.strokeStyle='rgba(159,247,234,.35)';c.lineWidth=1.5;c.beginPath();c.arc(P.sw.fx,P.sw.fy,7,0,7);c.stroke();}
+  if(input.down&&P.sw.st!=='fly'){c.strokeStyle='rgba(159,247,234,.35)';c.lineWidth=1.5;c.beginPath();c.arc(P.sw.fx,P.sw.fy,7,0,7);c.stroke();
+   const sw=P.sw,home=Math.hypot(sw.cx-P.hx,sw.cy-P.hy)<HOMER;if(home&&!sw.charge&&P.gauge<100&&input.still>.12&&input.still<.5&&G.phase==='live'&&!(sw.unc>0)){c.strokeStyle='#ffd98a';c.lineWidth=2.5;c.beginPath();c.arc(sw.cx,sw.cy,16,-Math.PI/2,-Math.PI/2+(input.still-.12)/.38*Math.PI*2);c.stroke();}}
   for(const w of G.waves||[]){w.t+=1/60;const k=w.t/.6;if(k<1){c.strokeStyle=w.col;c.globalAlpha=(1-k)*.8;c.lineWidth=3*(1-k)+.5;c.beginPath();c.arc(w.x,w.y,10+k*120,0,7);c.stroke();c.globalAlpha=1;}}
   for(const e of G.p){if(e.passive||e.gone){if(e.passive&&!e.gone){}continue;}const j=e.nen<30?(30-e.nen)/30*2.6:0;c.save();if(j)c.translate(Math.sin(t*41+e.side)*j,Math.cos(t*37)*j);
    const s=e.sw,held=G.phase==='ready'&&G.intro&&INTRO_T-G.pt<I_GO;if(!held&&s.st==='idle'&&!s.fast&&!s.guard&&!s.charge)c.translate(0,Math.sin(t*2.6+e.side*1.3)*1.3);
@@ -1351,6 +1364,7 @@ function draw(t){
   // the CPU's wind-up is shown so the swing can be read
   if(G.ai&&G.ai.mode==='wind'&&G.phase==='live'){const s=G.p[1].sw,[tx,ty]=tip(s);c.strokeStyle='#ff8a6b';c.globalAlpha=.5+.4*Math.sin(t*20);c.lineWidth=2;c.beginPath();c.arc(tx,ty,10,0,7);c.stroke();c.globalAlpha=1;}
   for(const k of sparks){c.fillStyle=w.spark;c.globalAlpha=Math.max(0,k.t*4);c.fillRect(k.x-1.5,k.y-1.5,3,3);}c.globalAlpha=1;
+  c.restore();
  }
  c.restore();
  if(G&&G.flash>0){c.fillStyle='#fff';c.globalAlpha=Math.min(.5,G.flash*3);c.fillRect(0,0,W,SH);c.globalAlpha=1;}
@@ -1361,13 +1375,13 @@ function draw(t){
  if(G.story&&drawStoryHUD(t))return;
  c.textAlign='left';c.fillText((USER||'あなた')+'　'+P.sw.b.name,16,26);c.textAlign='right';c.fillText(G.foeName||LV[G.lvl].name+'　'+G.p[1].sw.b.name,W-16,26);
  for(const e of G.p){for(let i=0;i<3;i++){c.fillStyle=i<e.score?w.side[e.side].glow:'rgba(255,255,255,.2)';c.beginPath();c.arc(e.side?W-22-i*16:22+i*16,42,5,0,7);c.fill();}
-  const gx=e.side?W-116:16;c.fillStyle='rgba(255,255,255,.15)';c.fillRect(gx,54,100,5);c.fillStyle=e.gauge>=100?'#ffd25a':'rgba(255,210,90,.6)';c.fillRect(e.side?gx+100-e.gauge:gx,54,e.gauge,5);if(G.mode!=='match'&&e.side===0){c.fillStyle='#fff';c.font='700 16px "Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.fillText(G.story?G.hint+'　'+CH1[ST.i].gt(G.stats):MODES[G.mode][0]+'　残り '+Math.ceil(Math.max(0,G.left))+'秒',200,92);}
+  const gx=e.side?W-116:16;c.fillStyle='rgba(255,255,255,.15)';c.fillRect(gx,54,100,5);c.fillStyle=e.gauge>=100?'#ffd25a':'rgba(255,210,90,.6)';c.fillRect(e.side?gx+100-e.gauge:gx,54,e.gauge,5);if(G.mode!=='match'&&e.side===0){c.fillStyle='#fff';c.font='700 16px "Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.fillText(G.story?G.hint+'　'+CH1[ST.i].gt(G.stats):MODES[G.mode][0]+'　残り '+Math.ceil(Math.max(0,G.left))+'秒',W/2,H-24);}
   c.fillStyle='rgba(255,255,255,.12)';c.fillRect(gx,62,100,4);c.fillStyle=e.nen<=15?'#ff8a7a':w.side[e.side].glow;c.globalAlpha=.8;c.fillRect(e.side?gx+100-e.nen:gx,62,e.nen,4);c.globalAlpha=1;}
  if(mv.id!==null){const k=clamp((mv.x-mv.sx)/36,-1,1);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.arc(mv.sx,mv.sy,40,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(mv.sx+k*36,mv.sy,16,0,7);c.fill();}
  else if(G&&canWalk()&&G.phase!=='over'&&(G.t<6||G.round===1&&G.t<10)){c.fillStyle='rgba(255,255,255,.4)';c.font='700 12px "Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.fillText('← 左手で移動 →',W*MOVEZ/2,H-16);}
  if(input.down){const ox=input.sx,oy=input.sy;let dx=input.x-ox,dy=input.y-oy;const l=Math.hypot(dx,dy),m=Math.min(l,60);if(l>0){dx*=m/l;dy*=m/l;}
   c.strokeStyle=w.pad;c.globalAlpha=.25;c.lineWidth=1.5;c.beginPath();c.arc(ox+dx,oy+dy,16,0,7);c.stroke();c.globalAlpha=1;}
- for(const p of pops){const a=1-p.t;c.globalAlpha=Math.max(0,a);c.fillStyle=p.col;c.font=`900 ${p.big===1?30:p.big===2?14:20}px "Zen Kaku Gothic New",sans-serif`;c.textAlign='center';c.fillText(p.txt,p.x,p.y-p.t*20);}c.globalAlpha=1;
+ drawPops();
 }
 function drawHome(t){if(!inv)return;const hc=$('hcv'),pc=hc.getContext('2d');pc.setTransform(2,0,0,2,0,0);pc.clearRect(0,0,420,420);
  // magic circle behind the sword
@@ -1390,7 +1404,7 @@ function frame(ms){const t=ms/1000,dt=Math.min(.033,t-last||.016);last=t;
  draw(t);if(!$('home').hidden)drawHome(t);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 showTitle();
-window.__dbg={showResult,showEnd,goHome,pauseGame,prof,cast,MAGIC,login:async(n,p)=>{$('tName').value=n;$('tPin').value=p;await login();},get FL(){return FLOOR},step,get G(){return G},get ST(){return ST},startStory,advanceTalk,CH1,start,cfg,input,tip,get inv(){return inv},dropLoot,buildBlade,renderForge};
+window.__dbg={showResult,showEnd,goHome,pauseGame,prof,cast,MAGIC,login:async(n,p)=>{$('tName').value=n;$('tPin').value=p;await login();},get FL(){return FLOOR},step,get G(){return G},get ST(){return ST},startStory,nextStep,advanceTalk,CH1,start,cfg,input,tip,get inv(){return inv},dropLoot,buildBlade,renderForge};
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
