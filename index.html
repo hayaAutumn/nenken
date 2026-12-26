@@ -2409,9 +2409,9 @@ function spawn(type){const d=EN[type],k=G.sp=(G.sp||0)+1;return {type,x:W+30,y:d
 function walkStep(dt){
  const Wk=G.W,P=G.p[0],s=P.sw,[tx,ty]=tip(s),cut=s.b.cut||0;
  P.walking=Wk.st==='walk';Wk.hurt=Math.max(0,Wk.hurt-dt);Wk.ct-=dt;if(Wk.ct<=0)Wk.combo=0;
- if(Wk.st==='down'){Wk.tw-=dt;if(Wk.tw<=0){Wk.hp=5;Wk.en=[];Wk.q=Wk.S.waves[Wk.wave].map(a=>a.slice());Wk.qt=0;Wk.st='fight';P.hurtT=0;pop('もう一度',W/2,190,'#fff',1);}return;}
+ if(Wk.st==='down'){Wk.tw-=dt;if(Wk.tw<=0){Wk.hp=5;Wk.en=[];if(Wk.wave>=Wk.S.waves.length){Wk.st='walk';Wk.tw=0;P.hurtT=0;return;}Wk.q=Wk.S.waves[Wk.wave].map(a=>a.slice());Wk.qt=0;Wk.st='fight';P.hurtT=0;pop('もう一度',W/2,190,'#fff',1);}return;}
  if(Wk.st==='walk'){G.wx+=80*dt;Wk.tw-=dt;
-  if(Wk.tw<=0){if(Wk.wave>=Wk.S.waves.length){G.done=.6;pop('村の影を払った',W/2,190,'#ffe27a',1);return;}
+  if(Wk.tw<=0){if(Wk.wave>=Wk.S.waves.length){if(!G.done){G.done=.6;pop(Wk.S.clear||'影を払った',W/2,190,'#ffe27a',1);}return;}
    Wk.st='fight';Wk.q=Wk.S.waves[Wk.wave].map(a=>a.slice());Wk.qt=0;G.hint=Wk.S.hints[Wk.wave];pop(`影の群れ ${Wk.wave+1}/${Wk.S.waves.length}`,W/2,190,'#ff9a86',1);snd(220,.3,.12,'sawtooth');}
   return;}
  Wk.acd=Math.max(0,(Wk.acd||0)-dt);Wk.qt+=dt;while(Wk.q.length&&Wk.q[0][1]<=Wk.qt){Wk.en.push(spawn(Wk.q.shift()[0]));}
