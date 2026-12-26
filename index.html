@@ -522,13 +522,14 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 #qList .qrow.tw .rw{font-style:normal;font-size:11px;margin-left:4px;color:#3a2a14;background:#ffd24a;border-radius:6px;padding:0 4px;border:1.5px solid #3a2a14}#qList .qrow.tw.boss{border-color:#ff9a6a}
 .twsw{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:12px;padding:4px 8px;margin:4px 0}.twsw img{width:52px;height:52px}.twsw .mjg{font-size:34px;width:52px;text-align:center}.twsw small{font-size:10.5px;opacity:.85}
 .qrw{background:#ffd24a;color:#3a2a14;border-radius:8px;padding:1px 7px;font-weight:900;font-size:11px;border:2px solid #3a2a14}
+#skipT{position:fixed;right:12px;top:58px;z-index:30;font:900 12px "M PLUS Rounded 1c",sans-serif;padding:6px 12px;border-radius:999px;border:2px solid #1a1020;background:rgba(255,255,255,.9);color:#1a1020}
 </style>
 </head>
 <body>
 <div id="rotate"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><rect x="18" y="8" width="28" height="48" rx="5" fill="none" stroke="#7ff0e0" stroke-width="3"/><path d="M10 40a24 24 0 0 0 20 16" stroke="#f2eee8" stroke-width="3" fill="none"/><path d="M26 52l4 4-5 3" stroke="#f2eee8" stroke-width="3" fill="none"/></svg>スマホを横向きにしてください</div>
 <div id="wrap">
 <canvas id="cv" width="1440" height="810" aria-label="打ち合いの画面"></canvas>
-<button id="pauseBtn" class="icon pz" aria-label="一時停止" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
+<button id="pauseBtn" class="icon pz" aria-label="一時停止" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button><button id="skipT" hidden>スキップ ▶▶</button>
 <div id="menu" hidden>
 <div class="duel">
 <div class="gbar"><button id="homeBtn" class="back" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button><h1 id="mt">CPU対戦</h1><span class="gnote" id="ms"></span></div>
@@ -2279,7 +2280,7 @@ $('qCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('qList').addEventListener('click',e=>{const b=e.target.closest('.qrow');if(!b)return;if(b.dataset.f){tSel=+b.dataset.f;renderQuest();return;}qSel=+b.dataset.i;renderQuest();});
 $('qDet').addEventListener('click',e=>{if(e.target.closest('#qGo'))startQuest(qSel);if(e.target.closest('#qRun')&&tSel<=Math.min(50,(prof().tower||0)+1))towerFight(tSel);});
 $('qBack').addEventListener('click',()=>goHome());
-function startQuest(i){const q=QUESTS[i];$('quest').hidden=true;
+function startQuest(i){const q=QUESTS[i];hideAll();$('quest').hidden=true;
  if(q.L||q.branch){const K=kokoro(),L=q.branch?(K.ika>K.sei?q.branch.dark:q.branch.light):q.L;ST={i:-1,L:[{k:'scene',scene:'none'},...L,{k:'end'}],loot:[],q};baseG('none');TH=q.bg||'ruins';ST.bg=TH;G.quest=q;nextStep();if(q.bg)TH=q.bg;return;}
  if(q.cpu!=null){cfg.lvl=q.cpu;cfg.mode='match';const keep=cfg.bg;if(q.bg)cfg.bg=q.bg;showVS(()=>{start();G.quest=q;G.foeName=q.foe;cfg.bg=keep;},q.foe);return;}
  ST={i:q.steps[0]-1,end:q.steps[1],loot:[],q};baseG(q.pre||(CH1[q.steps[0]].k==='scene'?'none':'master'));G.quest=q;nextStep();}
@@ -2367,6 +2368,7 @@ function nextStep(){
   for(const k in G.stats)G.stats[k]=0;for(const p of G.p){p.score=0;p.gauge=0;}G.round=1;G.rt=0;resetRound();pop('一本目',200,200,'#fff',1);}
  if(S.k==='end'){G.phase='over';if(ST.L){questClear(true);}else finishStory();}
 }
+$('skipT').addEventListener('click',e=>{e.stopPropagation();if(G&&G.talk){G.talk.k=G.talk.lines.length-1;advanceTalk();}});
 function advanceTalk(){const t=G.talk;t.k++;snd(700,.05,.05);if(t.k>=t.lines.length){G.talk=null;nextStep();}}
 function storyOver(win){
  if(!win&&G.kind==='duel'){G.phase='over';questClear(false);return;}
@@ -2737,14 +2739,18 @@ function netEnd(lost,hostWin){if(!G||!G.net)return;const N=G.net;
  showResult({ban:myWin?'勝利':'敗北',cls:myWin?'win':'lose',sub:`${sc}　vs ${opp}`,stats:[['念位',`${R} → ${P.rate}`],['オンライン戦績',`${P.on[0]}勝 ${P.on[1]}敗`],['一本',G.stats.hit||0],['見切り',G.stats.just||0]],xp:myWin?80:30,drops:[],again:()=>openOnline(),againT:'もう一戦'});}
 function openOnline(){hideAll();$('online').hidden=false;netReset();const P=prof();$('onRate').textContent=`念位 ${P.rate||1000}・${(P.on||[0,0])[0]}勝 ${(P.on||[0,0])[1]}敗`;netStatus('遊び方を選ぼう');}
 
-function frame(ms){const t=ms/1000,dt=Math.min(.033,t-last||.016);last=t;
+let FERR=null,FERRN=0;
+function frame(ms){requestAnimationFrame(frame);try{frame0(ms);}catch(e){FERRN++;if(!FERR||FERRN%120===1){FERR=(e&&e.message||String(e))+' @'+((e&&e.stack||'').split('\n')[1]||'').trim().slice(0,90);console.error(e);try{localStorage.setItem('nenken.lasterr',FERR+' | '+(G?G.kind+'/'+(ST&&ST.i)+'/'+(ST&&ST.q&&ST.q.id):''));}catch(_){}}
+ try{c=cv.getContext('2d');if(c.reset){c.reset();}else{for(let i=0;i<40;i++)c.restore();}c.setTransform(2,0,0,2,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,H-22,W,22);c.fillStyle='#ffb0b8';c.font='10px sans-serif';c.textAlign='left';c.fillText('エラー: '+FERR,6,H-8);}catch(_){}}}
+function frame0(ms){const t=ms/1000,dt=Math.min(.033,t-last||.016);last=t;
+ {const sk=$('skipT');if(sk)sk.hidden=!(G&&G.talk&&!G.paused);}
  pauseBtn.hidden=!(G&&G.phase!=='over'&&menu.hidden&&$('result').hidden&&$('quest').hidden&&$('home').hidden&&forge.hidden&&$('title').hidden);
  if(G&&G.phase!=='over'&&!G.paused){if(G.stop>0)G.stop-=dt;else if(G.slowT>0){G.slowT-=dt;step(dt*.3);}else step(dt);G.shake*=Math.exp(-dt*14);}
  for(const p of pops)p.t+=dt;while(pops.length&&pops[0].t>1)pops.shift();
  if(G){G.flash=Math.max(0,G.flash-dt);for(const k of G.slashes)k.t-=dt;G.slashes=G.slashes.filter(k=>k.t>0);}
  for(const k of sparks){k.t-=dt;k.x+=k.vx*dt;k.y+=k.vy*dt;}while(sparks.length&&sparks[0].t<=0)sparks.shift();
  {const P=G&&G.p[0],E=G&&G.p[1],on=!!(P&&!G.paused&&G.phase==='live'&&!(G.stop>0)&&!(G.slowT>0)),sp=s=>s&&s.st!=='fly'?Math.hypot(s.vtx||0,s.vty||0)*.55:0;nenVoice(on?sp(P.sw):0,on&&E&&!E.gone?sp(E.sw):0,on);}
- draw(t);if(!$('home').hidden)drawHome(t);requestAnimationFrame(frame);}
+ draw(t);if(!$('home').hidden)drawHome(t);}
 requestAnimationFrame(frame);
 showTitle();
 window.__dbg={towerFight,runEnd,floorDef,giveSword,giveMoji,swThumb,questClear,showResult,showEnd,goHome,pauseGame,prof,cast,MAGIC,login:async(n,p)=>{$('tName').value=n;$('tPin').value=p;await login();},get FL(){return FLOOR},step,get G(){return G},get ST(){return ST},fighter,LOOK,startStory,nextStep,startQuest,openQuest,QUESTS,startRun,get RUN(){return RUN},advanceTalk,CH1,start,cfg,input,tip,get inv(){return inv},dropLoot,buildBlade,renderForge};
