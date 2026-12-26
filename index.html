@@ -609,7 +609,7 @@ body{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 <h2>技の目印</h2><div class="opts l2" id="o-th"><button data-v="1">出す</button><button data-v="0">出さない</button></div>
 <h2>振動</h2><div class="opts l2" id="o-vib"><button data-v="1">あり</button><button data-v="0">なし</button></div>
 <button id="setGuide" class="sub">操作ガイドを見る</button>
-<button id="setXf" class="sub">データ引き継ぎ（機種変更）</button>
+<button id="setXf" class="sub">データ引き継ぎ（機種変更）</button><button id="setReset" class="sub" style="color:#ff6a7a">このアカウントを最初からやり直す</button>
 <button id="setOut" class="sub danger">ログアウト</button>
 </div>
 </div>
@@ -908,6 +908,11 @@ document.querySelectorAll('.hb,.hn').forEach(b=>b.addEventListener('click',()=>{
  else if(k==='custom'){forgeFrom='home';$('home').hidden=true;forge.hidden=false;renderForge();}
  else if(k==='record')openRecord();}));
 $('hcv').addEventListener('click',()=>{forgeFrom='home';$('home').hidden=true;forge.hidden=false;renderForge();});
+$('setReset').addEventListener('click',()=>{if(!USER)return;const nm=USER;
+ confirmBox('最初からやり直す？',`「${nm}」のデータを消して、チュートリアルから始め直します。<br>剣・銘・念晶・クエストと塔の記録・レベル・念位がすべて消えます。<br><small>名前とパスワードはそのまま使えます</small>`,()=>{
+  setTimeout(()=>confirmBox('本当に消しますか？','<b style="color:#ff8a96">消したデータは戻せません。</b><br>念のため、先に「データ引き継ぎ」のコードを控えておくこともできます。',()=>{
+   try{localStorage.removeItem(SAVE+'.'+nm);localStorage.removeItem('nenken.story.'+nm);const A=accs();if(A[nm]){delete A[nm].cfg;localStorage.setItem(ACC,JSON.stringify(A));}}catch(e){}
+   $('settings').hidden=true;inv=null;G=null;const A=accs();enter(nm,true,A);toast('最初からやり直します');},'消して最初から'),80);},'次へ');});
 $('setXf').addEventListener('click',()=>{const c=exportCode();confirmBox('データ引き継ぎコード',`新しい端末のタイトル画面で「データ引き継ぎコードで戻す」を選び、このコードを貼りつけてください。パスワードは今と同じです。<textarea id="xfC" rows="4" readonly style="width:100%;font-size:10px">${c}</textarea><small>コードは他の人に見せないでください</small>`,()=>{},'閉じる');
  const ta=$('xfC');ta.addEventListener('focus',()=>ta.select());$('cfOk').textContent='コピーして閉じる';cfmOk=()=>{try{navigator.clipboard.writeText(c);toast('コピーしました');}catch(e){ta.select();document.execCommand&&document.execCommand('copy');}};});
 document.querySelectorAll('#o-th button').forEach(b=>b.addEventListener('click',()=>{cfg.techHint=+b.dataset.v;saveUser();document.querySelectorAll('#o-th button').forEach(x=>x.classList.toggle('on',x===b));}));
